@@ -1,0 +1,849 @@
+<title>Kalıp Atölyesi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool in the spirit of CLO's pattern room
+   IDEA drafter panel + 2D pattern window + 3D avatar window, all live
+   PICTURE the simulated garment on the avatar, next to the editable flat pieces
+   COLOUR dark chrome #141518, light grey 2D table, one blue accent #5b9bff
+   TYPE IBM Plex Sans
+   LAYOUT laptop: 330px drafter | 2D | 3D ; phone: tabs */
+:root{color-scheme:dark;--bg:#141518;--pan:#1c1d21;--pan2:#24252a;--fld:#0f1013;--line:#2f3138;--ink:#e6e7ea;--mute:#959aa4;--acc:#5b9bff;--warn:#ff9466;--ok:#62d39b}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:6px;align-items:center;padding:3px 8px}.sl button{background:none;border:0;text-align:left;color:#c9ccd3;cursor:pointer;padding:4px 0}.sl button:hover{color:var(--acc)}.sl select{font-size:12.5px;padding:4px 6px}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:13px/1.4 "IBM Plex Sans",system-ui,sans-serif;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+.app{height:100%;display:grid;grid-template-rows:46px minmax(0,1fr)}
+.main{display:flex;min-height:0;min-width:0}
+.bar{display:flex;align-items:center;gap:10px;padding:0 max(12px,env(safe-area-inset-right,0px)) 0 max(12px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line);background:var(--pan)}
+.bar h1{font-size:16px;font-weight:700;margin:0 10px 0 0;letter-spacing:-.01em;white-space:nowrap}
+.bar .sp{flex:1}
+.wins{display:flex;gap:4px;overflow-x:auto}
+.b{background:var(--pan2);border:1px solid var(--line);border-radius:7px;padding:6px 10px;cursor:pointer;min-height:32px;white-space:nowrap}
+.b:hover{border-color:#4a4d57}.b[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#071022}
+.dr{width:330px;flex:none;overflow-y:auto;background:var(--pan);border-right:1px solid var(--line);padding:10px 10px 40px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 92px;align-items:center;gap:8px;padding:3px 8px;min-height:30px}
+.row label{color:#c9ccd3;cursor:ew-resize;user-select:none}
+.row label.nl{cursor:default}
+.f{width:100%;background:var(--fld);border:1px solid var(--line);border-radius:6px;padding:5px 8px;font-size:14px;font-variant-numeric:tabular-nums;text-align:right}
+.f:focus{outline:none;border-color:var(--acc)}.f:disabled{opacity:.45}
+select.f{text-align:left}
+.row:has(select){grid-template-columns:minmax(0,1fr) 150px}
+.sec{background:var(--pan2);border:1px solid var(--line);border-radius:9px;margin-top:10px;overflow:hidden}
+.sh{display:flex;align-items:center;gap:8px;padding:9px 10px;border-bottom:1px solid var(--line);font-weight:600;cursor:pointer;user-select:none}
+.sh:hover{background:#2b2c32}.chev{flex:none;transition:transform .15s;color:var(--mute)}.sec.fold .chev{transform:rotate(-90deg)}.sec.fold .rows,.sec.fold .ro{display:none}.sec.fold .sh{border-bottom:0}
+.sh .t{flex:1}
+.eye{width:26px;height:26px;border-radius:6px;border:1px solid var(--line);background:var(--fld);cursor:pointer;display:grid;place-items:center;padding:0}
+.eye svg{width:16px;height:16px}.eye[aria-pressed=false]{opacity:.45}
+.sec.off .rows{display:none}
+.chk{display:flex;align-items:center;gap:6px;font-weight:400;color:var(--mute);font-size:12px;cursor:pointer}
+.chk input{accent-color:var(--acc);width:15px;height:15px}
+.ro{padding:6px 10px 9px;color:var(--mute);font-size:12px;border-top:1px dashed var(--line)}
+.ro b{color:var(--ink);font-weight:600}.ro .w{color:var(--warn)}.ro .g{color:var(--ok)}
+.w2{flex:1 1 0;position:relative;background:#c4c6c9;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr)}
+.w3{flex:1 1 0;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#3a3d44 0%,#23252a 60%,#1a1b1f 100%)}
+.ttl{position:absolute;left:0;right:0;top:0;height:0;z-index:3}
+.info{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:7px 10px;background:var(--pan);border-bottom:1px solid var(--line);min-height:44px}
+.info .nm{font-weight:600}.info .m{color:var(--mute)}
+.info .f{width:76px;padding:4px 6px}
+.info select.f{width:auto}
+.info input[type=color]{width:32px;height:28px;border:1px solid var(--line);border-radius:6px;background:var(--fld);padding:2px;cursor:pointer}
+.tools{position:absolute;left:26px;top:26px;display:flex;flex-direction:column;gap:4px;z-index:4;background:var(--pan);padding:5px;border-radius:10px;border:1px solid var(--line)}
+.tools button{width:36px;height:36px;border-radius:7px;border:0;background:none;cursor:pointer;display:grid;place-items:center;color:#cfd2d8;padding:0}
+.tools button:hover{background:var(--pan2)}.tools button[aria-pressed=true]{background:var(--acc);color:#071022}
+.tools svg{width:20px;height:20px}
+.tools hr{border:0;border-top:1px solid var(--line);margin:2px 4px}
+#s2{width:100%;height:100%;display:block;touch-action:none;user-select:none}
+.hint2{position:absolute;right:10px;bottom:8px;background:rgba(20,21,24,.82);color:#e6e7ea;padding:5px 9px;border-radius:7px;font-size:12px;pointer-events:none;max-width:70%}
+#c3{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.v3{position:absolute;left:10px;top:10px;display:flex;flex-wrap:wrap;gap:6px;z-index:3}
+.v3 .b{background:rgba(28,29,33,.85)}
+.v3 .b[aria-pressed=true]{background:var(--acc);color:#071022}
+.st3{position:absolute;left:10px;bottom:10px;display:flex;gap:8px;align-items:center;z-index:3;color:var(--mute);font-size:12px;background:rgba(28,29,33,.85);border:1px solid var(--line);padding:6px 10px;border-radius:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
+.fp{width:236px;flex:none;background:var(--pan);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.split{width:6px;flex:none;cursor:col-resize;background:var(--line)}.split:hover{background:var(--acc)}
+[data-k^="cp|"],[data-k^="pv|"],[data-k^="cv|"]{cursor:grab}
+.fp h3{margin:0;font-size:13px;padding:12px;border-bottom:1px solid var(--line)}
+.fx{padding:8px 10px;border-bottom:1px solid var(--line);color:var(--mute);font-size:12px;display:grid;gap:6px}
+.fx .r{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.fl{flex:1;min-height:0;grid-auto-rows:max-content;overflow-y:auto;padding:6px;display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start}
+.sw{display:block;border:1px solid var(--line);border-radius:8px;background:var(--pan2);cursor:pointer;padding:0;overflow:hidden;text-align:left}
+.sw i{display:block;height:46px;background-size:46px 46px}
+.sw span{display:block;padding:4px 6px;font-size:11.5px;line-height:1.25}
+.sw[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);pointer-events:none}
+@media(max-width:1180px){.dr{width:290px}.fp{width:200px}}
+@media(max-width:900px){.bar{gap:5px}.bar .b{padding:5px 7px;font-size:12px}.bar h1{display:none}.dr,.fp{width:auto;flex:1 1 0;border:0}.split{display:none!important}.st3{bottom:auto;top:52px}}
+</style>
+
+<div class="app">
+  <header class="bar">
+    <h1>Kalıp Atölyesi</h1>
+    <nav class="wins" id="wins"><button class="b" data-win="dr">Ölçüler</button><button class="b" data-win="w2">2D kalıp</button><button class="b" data-win="w3">3D manken</button><button class="b" data-win="fp">Kumaşlar</button></nav>
+    <span class="sp"></span>
+    <button class="b" id="undo" title="Ctrl+Z">Geri al</button>
+    <button class="b" id="redo" title="Ctrl+Y">İleri al</button>
+    <button class="b" id="reset">Kalıbı sıfırla</button>
+  </header>
+  <main class="main">
+    <aside class="dr" id="dr"></aside>
+    <section class="w2" id="w2">
+      <div class="info" id="info"></div>
+      <div style="position:relative;min-height:0">
+        <svg id="s2" aria-label="2D kalıp penceresi"></svg>
+        <div class="hint2" id="hint2"></div>
+        <div class="tools" id="tools"></div>
+      </div>
+    </section>
+    <div class="split" id="split" title="Sürükleyerek genişlet"></div>
+    <section class="w3" id="w3">
+      <canvas id="c3" aria-label="3D manken"></canvas>
+      <div class="v3" id="v3"><button class="b" data-v="0">Ön</button><button class="b" data-v="1">3/4</button><button class="b" data-v="2">Yan</button><button class="b" data-v="3">Arka</button><button class="b" id="seamTg" aria-pressed="true">Dikişler</button><button class="b" id="avTg" aria-pressed="true">Manken</button></div>
+      <div class="st3"><span class="dot" id="sdot"></span><span id="stxt">Simülasyon</span><button class="b" id="simTg">Duraklat</button><button class="b" id="redress">Yeniden giydir</button></div>
+      <div class="load" id="load3">3D hazırlanıyor…</div>
+    </section>
+    <aside class="fp" id="fp">
+      <h3>Kumaş kütüphanesi</h3>
+      <div class="fx">
+        <div class="r"><span id="fTarget">Hedef: tüm kalıplar</span></div>
+        <div class="r"><span>Renk</span><input type="color" id="fColor"></div>
+        <label class="chk"><input type="checkbox" id="fAll"> Tüm kalıplara uygula</label>
+      </div>
+      <div class="fl" id="fl"></div>
+    </aside>
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/delaunator@5.0.0/delaunator.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const PI=Math.PI,cl=(v,a,b)=>Math.min(b,Math.max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,sm=(a,b,x)=>{const t=cl((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f1=v=>(Math.round(v*10)/10).toFixed(1);
+
+/* ================= presets ================= */
+const SIZES=['S','M','L','XL','2XL'],CHEST=[92,98,104,110,116];
+const PRESET={
+ tee:{neck:'crew',front:{L:72,nw:18,nd:9,sw:46,sd:4.5,cw:54,ad:23,hw:54},bnd:2.5,sleeve:{L:22,ch:7,bw:36,ow:33},band:{on:1,h:2,r:85},cuff:{on:0,h:6,r:85},waist:{on:0,h:6,r:90},hood:{on:0,H:36,D:25},pocket:{on:0,w:34,h:20,y:6},fab:['supr','#f1efe9']},
+ sweat:{neck:'crew',front:{L:66,nw:19,nd:9,sw:52,sd:4,cw:60,ad:26,hw:56},bnd:2.5,sleeve:{L:50,ch:7.5,bw:44,ow:26},band:{on:1,h:2.5,r:85},cuff:{on:1,h:7,r:85},waist:{on:1,h:7,r:88},hood:{on:0,H:36,D:25},pocket:{on:0,w:34,h:20,y:4},fab:['ip3','#8f9296']},
+ hoodie:{neck:'crew',front:{L:66,nw:20,nd:10,sw:52,sd:4,cw:60,ad:26,hw:56},bnd:3,sleeve:{L:50,ch:7.5,bw:44,ow:26},band:{on:0,h:2.5,r:85},cuff:{on:1,h:7,r:85},waist:{on:1,h:7,r:88},hood:{on:1,H:36,D:25},pocket:{on:1,w:36,h:21,y:3},fab:['polar','#2a2b2f']}
+};
+const GRADE={front:{L:1.5,nw:.5,sw:1.5,cw:3,ad:.7,hw:3},sleeve:{L:.8,ch:.2,bw:1.5,ow:.8},hood:{H:.8,D:.5},pocket:{w:1}};
+const FABS={
+ supr:{n:'Süprem (pamuklu)',c:'#f1efe9',ks:.8,kb:.025,th:.12,ro:.93,bump:.5,tile:2.4,tex:'knit'},
+ ip2:{n:'2 iplik',c:'#cfc8ba',ks:.86,kb:.06,th:.18,ro:.94,bump:.6,tile:3,tex:'knit2'},
+ ip3:{n:'3 iplik',c:'#8f9296',ks:.9,kb:.1,th:.24,ro:.96,bump:.6,tile:3,tex:'melange'},
+ polar:{n:'Şardonlu polar (hoodie)',c:'#2a2b2f',ks:.92,kb:.11,th:.32,ro:1,bump:.7,tile:4,tex:'fleece'},
+ rib:{n:'Ribana',c:'#8f9296',ks:.3,kb:.18,th:.2,ro:.93,bump:1.4,tile:1.6,tex:'rib'},
+ pike:{n:'Pike',c:'#ffffff',ks:.85,kb:.06,th:.15,ro:.9,bump:.9,tile:1.6,tex:'pique'},
+ deri:{n:'Deri',c:'#2b211c',ks:1,kb:.42,th:.16,ro:.42,bump:.9,tile:8,tex:'leather'},
+ denim:{n:'Denim',c:'#3b5578',ks:1,kb:.28,th:.13,ro:.88,bump:.8,tile:2,tex:'twill'},
+ gab:{n:'Gabardin (pantolon)',c:'#b49f7d',ks:1,kb:.2,th:.1,ro:.8,bump:.5,tile:1.5,tex:'gab'},
+ kadife:{n:'Fitilli kadife',c:'#6b4a2f',ks:1,kb:.26,th:.2,ro:.97,bump:1.3,tile:2.2,tex:'cord'},
+ keten:{n:'Keten',c:'#d9cfbd',ks:1,kb:.14,th:.1,ro:.96,bump:.6,tile:3,tex:'linen'}
+};
+const GWT={supr:.85,ip2:1,ip3:1.1,polar:1.15,rib:.9,pike:.95,deri:1.35,denim:1.25,gab:1.1,kadife:1.2,keten:1};for(const k in GWT)FABS[k].gw=GWT[k];
+const PROT={front:['hpsR','tipR','undR','hemR','hemL','undL','tipL','hpsL','nc'],back:['hpsR','tipR','undR','hemR','hemL','undL','tipL','hpsL','nc'],sleeveL:['cap','undR','undL','cufR','cufL'],sleeveR:['cap','undR','undL','cufR','cufL'],band:['tl','tr','br','bl','bm'],cuffL:['tl','tr','br','bl'],cuffR:['tl','tr','br','bl'],waist:['tl','tr','br','bl','tm'],hoodL:['ft','tt','nb','nm','nf'],hoodR:['ft','tt','nb','nm','nf'],pocket:[]};
+
+function makeP(type,size){const p=JSON.parse(JSON.stringify(PRESET[type]));
+ const P={type,neck:p.neck,size,man:{sex:'m',h:178,w:75,skin:'siyah'},arm:28,q:2,sym:true,front:p.front,back:{...p.front,nd:p.bnd,link:true},sleeve:{...p.sleeve,pair:true},band:p.band,cuff:{...p.cuff,pair:true},waist:p.waist,hood:p.hood,pocket:p.pocket,fab:p.fab};
+ gradeP(P,size-1);return P}
+function gradeP(P,k){if(!k)return;for(const s in GRADE)for(const key in GRADE[s]){if(P[s]&&key in P[s])P[s][key]=+(P[s][key]+GRADE[s][key]*k).toFixed(2);if(s=='front'&&key in P.back)P.back[key]=+(P.back[key]+GRADE[s][key]*k).toFixed(2)}}
+
+let S={P:makeP('sweat',1),E:{},CUTS:[],POLYS:[],FAB:{},OFF:{},SEAM:{},cnt:0};
+const U={tool:'edit',sel:null,draw:null,v2:{tx:0,ty:0,z:3},fit:true,dirty:true,fold:{back:1,sleeve:1,band:1,cuff:1,waist:1,hood:1,pocket:1,seam:0},ms:[],showSA:true,showDim:true,win:{dr:1,w2:1,w3:1,fp:1}};
+const hist=[],fut=[];
+const save=()=>{hist.push(JSON.stringify(S));if(hist.length>80)hist.shift();fut.length=0};
+const undo=()=>{if(!hist.length)return;fut.push(JSON.stringify(S));S=JSON.parse(hist.pop());U.sel=null;U.dirty=true;renderDrafter()};
+const redo=()=>{if(!fut.length)return;hist.push(JSON.stringify(S));S=JSON.parse(fut.pop());U.sel=null;U.dirty=true;renderDrafter()};
+
+/* ================= pattern geometry ================= */
+const mid=id=>/R$/.test(id)?id.slice(0,-1)+'L':/L$/.test(id)?id.slice(0,-1)+'R':id;
+function effBack(){const f=S.P.front,b=S.P.back;return b.link?{...f,nd:b.nd}:b}
+function genBody(m,neck,back){const nw=m.nw/2,sx=m.sw/2,cx=m.cw/2,hx=m.hw/2,nd=Math.max(.5,m.nd),sd=m.sd,ad=Math.max(m.ad,sd+8),L=Math.max(m.L,ad+8);
+ const xa=Math.min(sx,cx)-(back?.9:1.7),R=[['hps',nw,0,0],['tip',sx,sd,0],['a1',xa,sd+(ad-sd)*.5,1],['a2',xa+(cx-xa)*.42,ad-(ad-sd)*.13,1],['und',cx,ad,0],['hem',hx,L,0]],v=neck=='v'&&!back,c=[];
+ R.forEach(([id,x,y,s])=>c.push({id:id+'R',x,y,s}));R.slice().reverse().forEach(([id,x,y,s])=>c.push({id:id+'L',x:-x,y,s}));
+ c.push({id:'n1L',x:v?-nw*.5:-nw*.86,y:v?nd*.5:nd*.56,s:v?0:1},{id:'nc',x:0,y:nd,s:v?0:1},{id:'n1R',x:v?nw*.5:nw*.86,y:v?nd*.5:nd*.56,s:v?0:1});return c}
+function genSleeve(m){const b=m.bw/2,o=m.ow/2,ch=Math.max(1,m.ch),L=Math.max(m.L,ch+5);
+ return[{id:'cap',x:0,y:0,s:1},{id:'c1R',x:b*.5,y:ch*.28,s:1},{id:'c2R',x:b*.84,y:ch*.74,s:1},{id:'undR',x:b,y:ch,s:0},{id:'cufR',x:o,y:L,s:0},{id:'cufL',x:-o,y:L,s:0},{id:'undL',x:-b,y:ch,s:0},{id:'c2L',x:-b*.84,y:ch*.74,s:1},{id:'c1L',x:-b*.5,y:ch*.28,s:1}]}
+const genRect=(w,h,bm,tm)=>{const c=[{id:'tl',x:0,y:0,s:0},{id:'tr',x:w,y:0,s:0},{id:'br',x:w,y:h,s:0},{id:'bl',x:0,y:h,s:0}];if(bm!=null)c.splice(3,0,{id:'bm',x:w*bm,y:h,s:0});if(tm!=null)c.splice(1,0,{id:'tm',x:w*tm,y:0,s:0});return c};
+function genHood(H,D,Bn,mir){const c=[{id:'ft',x:0,y:3,s:0},{id:'tt',x:D*.55,y:0,s:1},{id:'tb',x:D,y:H*.42,s:1},{id:'nb',x:Bn*.97,y:H,s:0},{id:'nm',x:Bn*.5,y:H+1.6,s:1},{id:'nf',x:0,y:H-1.2,s:0}];
+ return mir?[c[0],...c.slice(1).reverse()].map(p=>({...p,x:-p.x})):c}
+function genPocket(P){const m=P.pocket,L=P.front.L,yb=L-m.y,yt=yb-m.h,w=m.w/2;
+ return[{id:'tpL',x:-w+7,y:yt,s:0},{id:'tpR',x:w-7,y:yt,s:0},{id:'opR',x:w-2.4,y:yt+m.h*.42,s:1},{id:'sdR',x:w,y:yb-m.h*.2,s:0},{id:'btR',x:w,y:yb,s:0},{id:'btL',x:-w,y:yb,s:0},{id:'sdL',x:-w,y:yb-m.h*.2,s:0},{id:'opL',x:-w+2.4,y:yt+m.h*.42,s:1}]}
+
+function tangents(c,i){const n=c.length,a=c[i],b=c[(i+1)%n],p=c[(i-1+n)%n],q=c[(i+2)%n];
+ return[a.s?[(b.x-p.x)*.5,(b.y-p.y)*.5]:[b.x-a.x,b.y-a.y],b.s?[(q.x-a.x)*.5,(q.y-a.y)*.5]:[b.x-a.x,b.y-a.y]]}
+function herm(c,i,t){const n=c.length,a=c[i],b=c[(i+1)%n];if(!a.s&&!b.s)return[lerp(a.x,b.x,t),lerp(a.y,b.y,t)];
+ const[T0,T1]=tangents(c,i),t2=t*t,t3=t2*t,h1=2*t3-3*t2+1,h2=-2*t3+3*t2,h3=t3-2*t2+t,h4=t3-t2;
+ return[h1*a.x+h2*b.x+h3*T0[0]+h4*T1[0],h1*a.y+h2*b.y+h3*T0[1]+h4*T1[1]]}
+function outline(c){const pts=[],idx={};c.forEach((p,i)=>{idx[p.id]=pts.length;const b=c[(i+1)%c.length];
+ if(!p.s&&!b.s){pts.push({x:p.x,y:p.y,h:1});return}for(let k=0;k<18;k++){const q=herm(c,i,k/18);pts.push({x:q[0],y:q[1],h:k?0:1})}});return{pts,idx}}
+const ekey=id=>(id=='sleeveR'&&S.P.sleeve.pair)?'sleeveL':(id=='cuffR'&&S.P.cuff.pair)?'cuffL':id;
+function applyEdits(b){const e=S.E[ekey(b.id)],prot=PROT[b.id]||[];let c=b.cps.map(p=>({...p}));
+ if(e){for(const ins of e.ins||[]){const i=c.findIndex(p=>p.id==ins.after);if(i<0||c.some(p=>p.id==ins.id))continue;const q=herm(c,i,ins.t);c.splice(i+1,0,{id:ins.id,x:q[0],y:q[1],s:1,ins:1})}
+  if(e.del)c=c.filter(p=>!e.del.includes(p.id)||prot.includes(p.id));}
+ for(const p of c){if(e&&e.ty&&p.id in e.ty)p.s=e.ty[p.id];p.gx=p.x;p.gy=p.y;const d=e&&e.d&&e.d[p.id];if(d){p.x+=d[0];p.y+=d[1]}}
+ b.cps=c;const o=outline(c);b.out=o.pts;b.idx=o.idx;return b}
+function edgePath(b,from,to,via){if(!b||!(from in b.idx)||!(to in b.idx))return null;const c=b.cps,n=c.length,ia=c.findIndex(p=>p.id==from),ib=c.findIndex(p=>p.id==to);
+ const fw=(ib-ia+n)%n,bw=(ia-ib+n)%n;let dir=fw<=bw?1:-1;if(via){const iv=c.findIndex(p=>p.id==via);if(iv>=0)dir=((iv-ia+n)%n)<fw?1:-1}
+ const O=b.out,N=O.length;let k=b.idx[from];const end=b.idx[to],r=[[O[k].x,O[k].y]];let g=0;while(k!=end&&g++<N){k=(k+dir+N)%N;r.push([O[k].x,O[k].y])}return r}
+const plen=p=>{let s=0;for(let i=1;i<p.length;i++)s+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return s};
+function subPath(p,t0,t1){if(t0<=0&&t1>=1)return p;const L=plen(p),a=t0*L,b=t1*L,out=[];let s=0;
+ for(let i=1;i<p.length;i++){const l=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]),s2=s+l;
+  const at=d=>{const t=l?(d-s)/l:0;return[lerp(p[i-1][0],p[i][0],t),lerp(p[i-1][1],p[i][1],t)]};
+  if(!out.length&&s2>=a)out.push(at(a));if(out.length&&s2<b)out.push(p[i]);if(s2>=b){out.push(at(b));break}s=s2}return out}
+function samplePath(p,K){const L=plen(p),out=[];let i=1,s=0;for(let k=0;k<K;k++){const d=L*k/(K-1);while(i<p.length-1&&s+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1])<d){s+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);i++}
+ const l=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]),t=l?cl((d-s)/l,0,1):0;out.push([lerp(p[i-1][0],p[i][0],t),lerp(p[i-1][1],p[i][1],t)])}return out}
+const elen=(b,a,c,v)=>{const p=edgePath(b,a,c,v);return p?plen(p):0};
+
+const NAMES={front:'Ön beden',back:'Arka beden',sleeveL:'Sol kol',sleeveR:'Sağ kol',band:'Yaka ribanası',cuffL:'Sol manşet',cuffR:'Sağ manşet',waist:'Etek ribanası',hoodL:'Kapüşon sol',hoodR:'Kapüşon sağ',pocket:'Kanguru cep'};
+function genBases(){const P=S.P,B={},mk=(id,kind,cps,sym,x)=>B[id]=applyEdits({id,name:NAMES[id],kind,cps,sym,...x});
+ mk('front','body',genBody(P.front,P.neck,0),1);mk('back','body',genBody(effBack(),'crew',1),1);
+ mk('sleeveL','sleeve',genSleeve(P.sleeve),1);mk('sleeveR','sleeve',genSleeve(P.sleeve),1);
+ if(P.pocket.on)mk('pocket','patch',genPocket(P),1,{host:'front'});
+ const fN=elen(B.front,'hpsL','hpsR'),bN=elen(B.back,'hpsL','hpsR'),fH=elen(B.front,'hemL','hemR'),bH=elen(B.back,'hemL','hemR'),cuf=elen(B.sleeveL,'cufR','cufL');
+ const D={fN,bN,fH,bH,cuf,ff:fN/(fN+bN),fh:fH/(fH+bH),fr:(fN/2)/(fN/2+bN/2)};
+ if(P.band.on&&!P.hood.on){D.Lb=(fN+bN)*P.band.r/100;mk('band','band',genRect(D.Lb,P.band.h,D.ff),0)}
+ if(P.cuff.on){D.Lc=cuf*P.cuff.r/100;mk('cuffL','cuff',genRect(D.Lc,P.cuff.h),0);mk('cuffR','cuff',genRect(D.Lc,P.cuff.h),0)}
+ if(P.waist.on){D.Lw=(fH+bH)*P.waist.r/100;mk('waist','waist',genRect(D.Lw,P.waist.h,null,D.fh),0)}
+ if(P.hood.on){D.Bn=(fN+bN)/2;mk('hoodL','hood',genHood(P.hood.H,P.hood.D,D.Bn,0),0);mk('hoodR','hood',genHood(P.hood.H,P.hood.D,D.Bn,1),0)}
+ return{B,D}}
+
+/* ---- cutting ---- */
+function segX(ax,ay,bx,by,px,py,qx,qy){const d=(bx-ax)*(qy-py)-(by-ay)*(qx-px);if(Math.abs(d)<1e-12)return null;
+ const s=((px-ax)*(qy-py)-(py-ay)*(qx-px))/d,u=((px-ax)*(by-ay)-(py-ay)*(bx-ax))/d;return s>=0&&s<=1&&u>=0&&u<1?[s,u]:null}
+function split(P,L){const n=P.length,X=[];
+ for(let k=0;k<L.length-1;k++){const[ax,ay]=L[k],[bx,by]=L[k+1];for(let i=0;i<n;i++){const p=P[i],q=P[(i+1)%n],r=segX(ax,ay,bx,by,p.x,p.y,q.x,q.y);if(r)X.push({lp:k+r[0],i,u:r[1],x:ax+(bx-ax)*r[0],y:ay+(by-ay)*r[0]})}}
+ if(X.length<2)return null;X.sort((a,b)=>a.lp-b.lp);const e1=X[0],e2=X[X.length-1];if(Math.hypot(e1.x-e2.x,e1.y-e2.y)<.3)return null;
+ const inner=[];for(let k=1;k<L.length-1;k++)if(k>e1.lp&&k<e2.lp)inner.push({x:L[k][0],y:L[k][1],h:1});
+ const walk=(s,e)=>{const o=[];if(s.i==e.i&&e.u>s.u)return o;let j=s.i,g=0;do{j=(j+1)%n;o.push(P[j])}while(j!=e.i&&g++<n);return o};
+ const E1={x:e1.x,y:e1.y,h:1},E2={x:e2.x,y:e2.y,h:1},A=[E1,...walk(e1,e2),E2,...inner.slice().reverse()],Bp=[E2,...walk(e2,e1),E1,...inner];
+ return A.length>2&&Bp.length>2?[A,Bp]:null}
+function inside(P,x,y){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a.y>y)!=(b.y>y)&&x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x)c=!c}return c}
+function finalPieces(B){const out=[];
+ for(const id in B){const b=B[id];let list=[{id,base:id,poly:b.out}];
+  for(const ct of S.CUTS.filter(c=>c.base==id||(ekey(id)!=id&&c.base==ekey(id)))){const nl=[];ct.ok=false;for(const pc of list){const r=split(pc.poly,ct.pts);if(r){ct.ok=true;nl.push({id:pc.id+'.'+ct.id+'a',base:id,poly:r[0]},{id:pc.id+'.'+ct.id+'b',base:id,poly:r[1]})}else nl.push(pc)}list=nl}
+  list.forEach((p,i)=>{p.name=b.name+(list.length>1?' '+String.fromCharCode(65+i):'');p.kind=b.kind;p.host=b.host;out.push(p)})}
+ for(const pg of S.POLYS){const host=pg.host&&B[pg.host]?pg.host:null;out.push({id:pg.id,base:pg.id,poly:pg.pts.map(p=>({x:p[0],y:p[1],h:1})),name:host?'Yama':'Serbest parça',kind:host?'patch':'free',host,user:1})}
+ return out}
+
+/* ---- meshing ---- */
+function resample(P,h){const n=P.length;let hd=[];P.forEach((p,i)=>p.h&&hd.push(i));if(hd.length<2)hd=[0,n>>1];const out=[];
+ for(let k=0;k<hd.length;k++){const a=hd[k],b=hd[(k+1)%hd.length],run=[P[a]];let j=a,g=0;do{j=(j+1)%n;run.push(P[j])}while(j!=b&&g++<n);
+  const cum=[0];for(let i=1;i<run.length;i++)cum.push(cum[i-1]+Math.hypot(run[i].x-run[i-1].x,run[i].y-run[i-1].y));const tot=cum[cum.length-1];if(tot<1e-6)continue;
+  const m=Math.max(1,Math.round(tot/h));let i=1;for(let s=0;s<m;s++){const d=tot*s/m;while(i<run.length-1&&cum[i]<d)i++;const l=cum[i]-cum[i-1],t=l?(d-cum[i-1])/l:0;out.push({x:lerp(run[i-1].x,run[i].x,t),y:lerp(run[i-1].y,run[i].y,t)})}}
+ return out}
+function meshPiece(poly,h){const B=resample(poly,h),nb=B.length;if(nb<3)return null;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;B.forEach(p=>{x0=Math.min(x0,p.x);y0=Math.min(y0,p.y);x1=Math.max(x1,p.x);y1=Math.max(y1,p.y)});
+ const pts=B.map(p=>[p.x,p.y]),G=new Map(),key=(i,j)=>i*10007+j;B.forEach(p=>{const k=key(Math.floor(p.x/h),Math.floor(p.y/h));if(!G.has(k))G.set(k,[]);G.get(k).push(p)});
+ const near=(x,y)=>{let m=1e9;const i=Math.floor(x/h),j=Math.floor(y/h);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=G.get(key(i+a,j+b));if(L)for(const p of L)m=Math.min(m,Math.hypot(p.x-x,p.y-y))}return m};
+ const dy=h*.866;let r=0;for(let y=y0+dy*.5;y<y1;y+=dy,r++)for(let x=x0+(r%2?h*.5:0)+h*.25;x<x1;x+=h)if(inside(B,x,y)&&near(x,y)>h*.6)pts.push([x,y]);
+ const co=new Float64Array(pts.length*2);pts.forEach((p,i)=>{co[i*2]=p[0];co[i*2+1]=p[1]});const D=new Delaunator(co),T=D.triangles,tris=[],lim=(h*2.3)**2;
+ for(let t=0;t<T.length;t+=3){const a=pts[T[t]],b=pts[T[t+1]],c=pts[T[t+2]];const d2=(p,q)=>(p[0]-q[0])**2+(p[1]-q[1])**2;if(d2(a,b)>lim||d2(b,c)>lim||d2(a,c)>lim)continue;
+  if(inside(B,(a[0]+b[0]+c[0])/3,(a[1]+b[1]+c[1])/3))tris.push(T[t],T[t+1],T[t+2])}
+ return{xy:pts,nb,tris}}
+
+/* ================= avatar (SDF body) ================= */
+let AV=null,AVKEY='';
+function ellAB(circ,asp){const per=PI*(3*(asp+1)-Math.sqrt((3*asp+1)*(asp+3))),k=circ/per;return[asp*k,k]}
+const smin=(a,b,k)=>{const h=Math.max(k-Math.abs(a-b),0)/k;return Math.min(a,b)-h*h*k*.25};
+function ensureAvatar(){const m=S.P.man,k=m.sex+'|'+m.h+'|'+m.w+'|'+S.P.arm+'|'+m.skin;if(AV&&k==AVKEY)return false;AVKEY=k;mkAvatar();return true}
+function AB(Y){const R=AV.R;if(Y<=R[0][0])return[R[0][1],R[0][2]];if(Y>=R[R.length-1][0])return[R[R.length-1][1],R[R.length-1][2]];
+ let i=0;while(R[i+1][0]<Y)i++;const t=(Y-R[i][0])/(R[i+1][0]-R[i][0]),g=k=>R[cl(k,0,R.length-1)],cr=(j,t)=>{const p0=g(i-1)[j],p1=g(i)[j],p2=g(i+1)[j],p3=g(i+2)[j];return .5*(2*p1+(-p0+p2)*t+(2*p0-5*p1+4*p2-p3)*t*t+(-p0+3*p1-3*p2+p3)*t*t*t)};
+ return[Math.max(3,cr(1,t)),Math.max(3,cr(2,t))]}
+const armR=t=>t<AV.ua?lerp(AV.ra,AV.re,cl(t/AV.ua,0,1)):lerp(AV.re,AV.rw,cl((t-AV.ua)/AV.fa,0,1));
+function sdP(p,x,y,z){if(p.t=='o'){const c=p.c,A=p.A,r=p.r,dx=x-c[0],dy=y-c[1],dz=z-c[2],X=(dx*A[0][0]+dy*A[0][1]+dz*A[0][2])/r[0],Y=(dx*A[1][0]+dy*A[1][1]+dz*A[1][2])/r[1],Z=(dx*A[2][0]+dy*A[2][1]+dz*A[2][2])/r[2],k0=Math.hypot(X,Y,Z),k1=Math.hypot(X/r[0],Y/r[1],Z/r[2]);return k1>1e-9?k0*(k0-1)/k1:-Math.min(r[0],r[1],r[2])}
+ if(p.t=='c'){const a=p.a,b=p.b,ax=b[0]-a[0],ay=b[1]-a[1],az=b[2]-a[2],t=cl(((x-a[0])*ax+(y-a[1])*ay+(z-a[2])*az)/(ax*ax+ay*ay+az*az),0,1);return Math.hypot(x-a[0]-ax*t,y-a[1]-ay*t,z-a[2]-az*t)-lerp(p.ra,p.rb,t)}
+ const c=p.c,r=p.r,X=(x-c[0])/r[0],Y=(y-c[1])/r[1],Z=(z-c[2])/r[2],k0=Math.hypot(X,Y,Z),k1=Math.hypot(X/r[0],Y/r[1],Z/r[2]);return k1>1e-9?k0*(k0-1)/k1:-Math.min(r[0],r[1],r[2])}
+function boxP(p){if(p.t=='o'){const m=Math.max(...p.r);return[p.c[0]-m,p.c[1]-m,p.c[2]-m,p.c[0]+m,p.c[1]+m,p.c[2]+m]}if(p.t=='c'){const r=Math.max(p.ra,p.rb);return[Math.min(p.a[0],p.b[0])-r,Math.min(p.a[1],p.b[1])-r,Math.min(p.a[2],p.b[2])-r,Math.max(p.a[0],p.b[0])+r,Math.max(p.a[1],p.b[1])+r,Math.max(p.a[2],p.b[2])+r]}return[p.c[0]-p.r[0],p.c[1]-p.r[1],p.c[2]-p.r[2],p.c[0]+p.r[0],p.c[1]+p.r[1],p.c[2]+p.r[2]]}
+function mkAvatar(){const M=S.P.man,male=M.sex!='f',H0=male?178:166,W0=male?75:58,s=M.h/H0,g=Math.sqrt((M.w/M.h)/(W0/H0)),hs=Math.pow(s,.45),sg=Math.sqrt(g),gp=e=>Math.pow(g,e);
+ const chest=(male?99:90)*s*g,under=(male?86:76)*s*g,waist=(male?80:69)*s*gp(1.5),hip=(male?96:97)*s*gp(1.15),sh=(male?22.4:18.8)*s*gp(.3);let aC,bC,R;
+ if(male){[aC,bC]=ellAB(chest,1.45);R=[[-64*s,...ellAB(hip*.9,1.2)],[-51*s,...ellAB(hip,1.3)],[-42*s,...ellAB(lerp(waist,hip,.35),1.34)],[-33*s,...ellAB(waist,1.38)],[-25*s,...ellAB(lerp(waist,chest,.65),1.42)],[-17*s,aC,bC],[-10*s,sh-1.6,bC*.8],[-5*s,sh-5.5,7.6*sg],[-1.8,8.2*sg,6.4*sg],[.5,6*sg,5.4*sg]]}
+ else{[aC,bC]=ellAB(under*1.02,1.36);R=[[-62*s,...ellAB(hip*.9,1.2)],[-51*s,...ellAB(hip,1.3)],[-42*s,...ellAB(lerp(waist,hip,.45),1.36)],[-33*s,...ellAB(waist,1.4)],[-25*s,...ellAB(under*.97,1.38)],[-18*s,aC,bC],[-10*s,sh-1.6,bC*.8],[-5*s,sh-5,7*sg],[-1.8,7.4*sg,5.8*sg],[.5,5.3*sg,4.9*sg]]}
+ const al=S.P.arm*PI/180,d=[Math.sin(al),-Math.cos(al),0],u=[Math.cos(al),Math.sin(al),0],J=[sh-3.4,-7.5*s,0],at=t=>[J[0]+d[0]*t,J[1]+d[1]*t,0];
+ const ua=(male?30:28)*s,fa=(male?26.5:24)*s,hl=(male?18:16.5)*s,ra=(male?5.2:4.5)*gp(.7),re=(male?4:3.4)*sg,rw=(male?3:2.6)*gp(.3);
+ const[aH,bH]=ellAB(hip,1.3),floor=(male?-145.6:-136.1)*s,Hj=[aH*.46,(male?-60:-58)*s,0],K=[(male?10:9.4)*s,(male?-95:-87)*s,.5],A=[(male?9:8.4)*s,(male?-136:-127)*s,-1];
+ const rt=(male?8.6:9.3)*gp(.85),rk=(male?5.4:5.1)*sg,hr=(male?[7.4,11.4,9.4]:[7,10.8,9]).map(v=>v*hs),hc=[0,12*s+10*hs,1.6];
+ AV={sex:M.sex,s,g,chest,waist,hip,R,sh,J,d,u,al,ua,fa,hl,ra,re,rw,floor};
+ const[aW,bW]=ellAB(waist,male?1.38:1.4),add3=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k],Zv=[0,0,1],ax3=[u,d,Zv];
+ const PR=[],cap=(a,b,r1,r2,k,m=1)=>{PR.push({t:'c',a,b,ra:r1,rb:r2,k});if(m)PR.push({t:'c',a:[-a[0],a[1],a[2]],b:[-b[0],b[1],b[2]],ra:r1,rb:r2,k})},
+  ell=(c,r,k,m=1,sub=0)=>{PR.push({t:'e',c,r,k,sub});if(m)PR.push({t:'e',c:[-c[0],c[1],c[2]],r,k,sub})},
+  ori=(c,r,Ax,k,m=1)=>{PR.push({t:'o',c,r,A:Ax,k});if(m)PR.push({t:'o',c:[-c[0],c[1],c[2]],r,A:Ax.map(v=>[-v[0],v[1],v[2]]),k})};
+ const nr=(male?5.5:4.8)*gp(.4),hz=hc[2],hy=hc[1];
+ cap([0,-4,0],[0,12*s,-.6],nr,nr*.9,3,0);ell(hc,hr,3,0);ell([0,hy-5.6*hs,hz+2.4*hs],[(male?5.3:4.9)*hs,5.8*hs,(male?6.4:6)*hs],4,0);
+ cap([4*hs,hy-6.8*hs,-1.6],[1.4,-1.8,3.4*sg],1.15,1.25,2.2);cap([3.5,-1.5,-.8],[sh-4.5,-6.2*s,-.5],4.6*sg,5*sg,4);
+ ell([sh-3,-8.2*s,0],[5.6*gp(.6),6.4*gp(.6),5.8*gp(.6)],3);ell([sh*.45,-12*s,-bC*.68],[5.6*s,7*s,2.2],3);
+ if(male){ell([aC*.4,-13*s,bC*.6],[9*s*sg,6.6*s,4.6*s],2.6);ell([aC*.2,-24*s,bC*.62],[4.2*s,4.6*s,2.6*s],2.5);ell([aC*.2,-30*s,bC*.58],[4*s,3.8*s,2.4*s],2.5)}else{const pj=Math.max(1.5,(chest-under*1.02)/3.2);ell([aC*.4,-18*s,bC*.52],[7*s*gp(.4),6.6*s*gp(.4),bC*.48+pj],3.5);ell([aC*.34,-14*s,bC*.58],[6.2*s,4.6*s,bC*.42+pj*.35],4)}
+ ell([0,-31*s,bW*.5],[aW*.58,10*s,bW*.42+(male?1.2:1.8)*gp(2)],4,0);
+ cap(J,at(ua),ra,re,2.5);ori(add3(at(ua*.5),Zv,1.3),[3.1*gp(.7),8.5*s,3.3*gp(.7)],ax3,2.5);ori(add3(at(ua*.45),Zv,-1.4),[3.3*gp(.7),9*s,3*gp(.7)],ax3,2.5);
+ cap(at(ua),at(ua+fa),re*1.02,rw,2);ori(add3(at(ua+fa*.27),Zv,.5),[3*sg,7.5*s,3.5*sg],ax3,2.2);
+ ori(at(ua+fa+hl*.3),[1.5*s,hl*.32,3.9*s],ax3,1.6);ori(add3(at(ua+fa+hl*.74),Zv,.7*s),[1.1*s,hl*.31,3.4*s],ax3,1.2);cap(add3(at(ua+fa+hl*.15),Zv,2.4*s),add3(add3(at(ua+fa+hl*.5),Zv,4*s),u,-.6),1.05*s,.85*s,1);
+ ell([aH*.42,-55*s,-bH*.52],[8.6*s*gp(.6),9.2*s*gp(.6),(male?6.5:8)*s*gp(.6)],4);
+ cap(Hj,K,rt,rk,4);ell([lerp(Hj[0],K[0],.45),lerp(Hj[1],K[1],.45),2.6],[5.8*gp(.8),15*s,5.2*gp(.8)],3);ell([lerp(Hj[0],K[0],.5),lerp(Hj[1],K[1],.5),-2.6],[5.6*gp(.8),14*s,4.8*gp(.8)],3);ell([K[0],K[1]+.5,K[2]+3.8],[2.4,2.6,1.6],1.4);
+ cap(K,A,rk,3.2*s,2);ell([lerp(K[0],A[0],.3),lerp(K[1],A[1],.3),-2],[4.8*gp(.6),9.5*s,4.8*gp(.6)],2.2);ell([A[0]+1.9,A[1],A[2]],[1.2,1.3,1.2],1);ell([A[0]-1.7,A[1]+.6,A[2]],[1.2,1.3,1.2],1);
+ ell([A[0],floor+3.2*s,4.6*s],[4.2*s,3.1*s,11*s],2);ell([A[0],floor+3.6*s,-2*s],[3.3*s,3.4*s,3.6*s],2);ell([A[0]+.3,floor+1.9*s,13.2*s],[4.5*s,1.9*s,3.6*s],1.5);
+ AV.PR=PR;
+ // grid
+ const h=1.1,BIG=40;let maxA=0,maxB=0;R.forEach(r=>{maxA=Math.max(maxA,r[1]);maxB=Math.max(maxB,r[2])});
+ const TB=[-maxA,R[0][0]-4,-maxB,maxA,R[R.length-1][0]+4,maxB],bxs=PR.map(boxP);let lo=TB.slice(0,3),hi=TB.slice(3);bxs.forEach(b=>{for(let q=0;q<3;q++){lo[q]=Math.min(lo[q],b[q]);hi[q]=Math.max(hi[q],b[q+3])}});
+ const x0=lo[0]-6,y0=lo[1]-6,z0=lo[2]-6,nx=Math.ceil((hi[0]-x0+6)/h)+1,ny=Math.ceil((hi[1]-y0+6)/h)+1,nz=Math.ceil((hi[2]-z0+6)/h)+1,nxy=nx*ny,F=new Float32Array(nx*ny*nz).fill(BIG);
+ const rng=(b,pad)=>[Math.max(0,Math.floor((b[0]-pad-x0)/h)),Math.max(0,Math.floor((b[1]-pad-y0)/h)),Math.max(0,Math.floor((b[2]-pad-z0)/h)),Math.min(nx-1,Math.ceil((b[3]+pad-x0)/h)),Math.min(ny-1,Math.ceil((b[4]+pad-y0)/h)),Math.min(nz-1,Math.ceil((b[5]+pad-z0)/h))];
+ {const[i0,j0,k0,i1,j1,k1]=rng(TB,6),Y0=R[0][0],Y1=R[R.length-1][0];for(let j=j0;j<=j1;j++){const y=y0+j*h,yc=cl(y,Y0,Y1),[a,b]=AB(yc),mn=Math.min(a,b),dy=y<Y0?Y0-y:y>Y1?y-Y1:0;
+  for(let k=k0;k<=k1;k++){const z=z0+k*h;for(let i=i0;i<=i1;i++){const x=x0+i*h,dr=(Math.hypot(x/a,z/b)-1)*mn,dd=dy?(dr>0?Math.hypot(dr,dy):dy):dr,o=i+nx*j+nxy*k;if(dd<F[o])F[o]=dd}}}}
+ PR.forEach((p,n)=>{const[i0,j0,k0,i1,j1,k1]=rng(bxs[n],6+p.k);for(let k=k0;k<=k1;k++){const z=z0+k*h;for(let j=j0;j<=j1;j++){const y=y0+j*h;for(let i=i0;i<=i1;i++){const o=i+nx*j+nxy*k,dd=sdP(p,x0+i*h,y,z);F[o]=p.sub?-smin(-F[o],dd,p.k):smin(F[o],dd,p.k)}}}});
+ AV.G={F,nx,ny,nz,x0,y0,z0,h}}
+function sdfAt(x,y,z,out){const G=AV.G,fx=(x-G.x0)/G.h,fy=(y-G.y0)/G.h,fz=(z-G.z0)/G.h;if(!(fx>=0&&fy>=0&&fz>=0&&fx<G.nx-1&&fy<G.ny-1&&fz<G.nz-1))return 99;
+ const i=fx|0,j=fy|0,k=fz|0,tx=fx-i,ty=fy-j,tz=fz-k,nx=G.nx,nxy=nx*G.ny,F=G.F,o=i+nx*j+nxy*k,c000=F[o],c100=F[o+1],c010=F[o+nx],c110=F[o+nx+1],c001=F[o+nxy],c101=F[o+nxy+1],c011=F[o+nxy+nx],c111=F[o+nxy+nx+1];
+ const d=lerp(lerp(lerp(c000,c100,tx),lerp(c010,c110,tx),ty),lerp(lerp(c001,c101,tx),lerp(c011,c111,tx),ty),tz);
+ if(out){out[0]=lerp(lerp(c100-c000,c110-c010,ty),lerp(c101-c001,c111-c011,ty),tz);out[1]=lerp(lerp(c010-c000,c110-c100,tx),lerp(c011-c001,c111-c101,tx),tz);out[2]=lerp(lerp(c001-c000,c101-c100,tx),lerp(c011-c010,c111-c110,tx),ty)}return d}
+const GR3=[0,0,0];
+
+/* ---- wrap (initial dressing) ---- */
+function bodyWrap(m,x,y,s){const ax=Math.abs(x),sg=x<0?-1:1,Y=-y+1.5,cx=m.cw/2,hx=m.hw/2,ad=Math.max(m.ad,m.sd+8),L=Math.max(m.L,ad+8),nw=m.nw/2,sx=m.sw/2;
+ const hw=y>ad?lerp(cx,hx,cl((y-ad)/(L-ad),0,1)):cx,[ma,mb]=AB(Y),A0=1.42,per=PI*(3*(A0+1)-Math.sqrt((3*A0+1)*(A0+3)));
+ const k=Math.max(4*hw/per,(ma+2.5)/A0,mb+2.5),f=Math.min(1.2,ax/hw)*PI/2,W=[sg*A0*k*Math.sin(f),Y,s*k*Math.cos(f)];if(y>=ad)return W;
+ const yl=ax<=nw?0:Math.min(m.sd,m.sd*(ax-nw)/Math.max(.1,sx-nw)),e=Math.sin(Math.min(1,Math.max(0,y-yl)/7)*PI/2),ed=Math.sqrt(Math.max(.05,1-(ax/(Math.max(sx,cx)+6))**2));
+ const Uz=s*(3.2+(k-3.2)*e)*ed,w=sm(ad*.45,ad,y);return[lerp(x,W[0],w),Y,lerp(Uz,W[2],w)]}
+let CTX={};
+function sleeveWrap(x,y,side){const m=S.P.sleeve,b=m.bw/2,o=m.ow/2,ch=m.ch,L=Math.max(m.L,ch+5),sc=y<ch?b:lerp(b,o,cl((y-ch)/(L-ch),0,1)),t=CTX.t0+y,ang=cl(x/sc,-1.05,1.05)*PI,rA=armR(t),r=Math.max(sc/PI,rA+1.4),off=r-rA,c=Math.cos(ang),s=Math.sin(ang),{J,d,u}=AV;
+ return[side*(J[0]+d[0]*t+u[0]*(off+r*c)),J[1]+d[1]*t+u[1]*(off+r*c),r*s]}
+function rawWrap(base){if(base=='front')return(x,y)=>bodyWrap(S.P.front,x,y,1);if(base=='back')return(x,y)=>{const p=bodyWrap(effBack(),x,y,-1);p[0]=-p[0];return p};
+ if(base=='sleeveL')return(x,y)=>sleeveWrap(x,y,1);if(base=='sleeveR')return(x,y)=>sleeveWrap(x,y,-1);return null}
+function edgeMap(B,segs){const P=[],F=[];for(const s of segs){const p=edgePath(B[s.p],s.from,s.to,s.via);if(!p)continue;const w=rawWrap(s.p),q=samplePath(subPath(p,s.t0||0,s.t1??1),40);q.forEach((v,i)=>{P.push(w(v[0],v[1]));F.push(lerp(s.f0,s.f1,i/39))})}
+ return u=>{if(!P.length)return[0,0,0];let i=0;while(i<F.length-2&&F[i+1]<u)i++;const t=F[i+1]>F[i]?cl((u-F[i])/(F[i+1]-F[i]),0,1):0;return[lerp(P[i][0],P[i+1][0],t),lerp(P[i][1],P[i+1][1],t),lerp(P[i][2],P[i+1][2],t)]}}
+function wrapFor(id,B,D){const r=rawWrap(id);if(r)return r;const P=S.P;
+ if(id=='band'){const m=edgeMap(B,[{p:'front',from:'hpsL',to:'hpsR',f0:0,f1:D.ff},{p:'back',from:'hpsL',to:'hpsR',f0:D.ff,f1:1}]);return(x,y)=>{const q=m(x/D.Lb),v=P.band.h-y;return[q[0]*1.04,q[1]+v*.9,q[2]*1.04]}}
+ if(id=='cuffL'||id=='cuffR'){const sd=id=='cuffL'?'sleeveL':'sleeveR',sg=id=='cuffL'?1:-1,m=edgeMap(B,[{p:sd,from:'cufR',to:'cufL',f0:0,f1:1}]);return(x,y)=>{const q=m(x/D.Lc);return[q[0]+sg*AV.d[0]*y,q[1]+AV.d[1]*y,q[2]]}}
+ if(id=='waist'){const m=edgeMap(B,[{p:'front',from:'hemL',to:'hemR',f0:0,f1:D.fh},{p:'back',from:'hemL',to:'hemR',f0:D.fh,f1:1}]);return(x,y)=>{const q=m(x/D.Lw);return[q[0]*.98,q[1]-y,q[2]*.98]}}
+ if(id=='hoodL'||id=='hoodR'){const L=id=='hoodL',sg=L?1:-1,m=edgeMap(B,L?[{p:'front',from:'nc',to:'hpsR',f0:0,f1:D.fr},{p:'back',from:'hpsL',to:'nc',f0:D.fr,f1:1}]:[{p:'front',from:'nc',to:'hpsL',f0:0,f1:D.fr},{p:'back',from:'hpsR',to:'nc',f0:D.fr,f1:1}]);
+  return(x,y)=>{const q=m(cl(Math.abs(x)/D.Bn,0,1)),hg=Math.max(0,P.hood.H-y);return[q[0]+sg*Math.min(hg,14)*.45,q[1]+hg,q[2]-hg*.12]}}
+ return null}
+function seamDefs(B,D){const L=[],e=(p,from,to,via,t0=0,t1=1)=>({p,from,to,via,t0,t1}),add=(a,b,g)=>{if(B[a.p]&&B[b.p])L.push([a,b,g])};
+ add(e('front','hpsR','tipR'),e('back','hpsL','tipL'),'sh');add(e('front','hpsL','tipL'),e('back','hpsR','tipR'),'sh');
+ add(e('front','undR','hemR'),e('back','undL','hemL'),'yan');add(e('front','undL','hemL'),e('back','undR','hemR'),'yan');
+ add(e('front','tipR','undR'),e('sleeveL','cap','undR'),'kol');add(e('back','tipL','undL'),e('sleeveL','cap','undL'),'kol');
+ add(e('front','tipL','undL'),e('sleeveR','cap','undR'),'kol');add(e('back','tipR','undR'),e('sleeveR','cap','undL'),'kol');
+ for(const s of['sleeveL','sleeveR'])add(e(s,'undR','cufR'),e(s,'undL','cufL'),'kalti');
+ add(e('band','bl','br',0,0,D.ff),e('front','hpsL','hpsR'),'yaka');add(e('band','bl','br',0,D.ff,1),e('back','hpsL','hpsR'),'yaka');add(e('band','tl','bl'),e('band','tr','br'),'ribuc');
+ add(e('cuffL','tl','tr'),e('sleeveL','cufR','cufL'),'manset');add(e('cuffL','tl','bl'),e('cuffL','tr','br'),'ribuc');add(e('cuffR','tl','tr'),e('sleeveR','cufR','cufL'),'manset');add(e('cuffR','tl','bl'),e('cuffR','tr','br'),'ribuc');
+ add(e('waist','tl','tr',0,0,D.fh),e('front','hemL','hemR'),'etekrib');add(e('waist','tl','tr',0,D.fh,1),e('back','hemL','hemR'),'etekrib');add(e('waist','tl','bl'),e('waist','tr','br'),'ribuc');
+ add(e('hoodL','nf','nb','nm',0,D.fr),e('front','nc','hpsR'),'kapyaka');add(e('hoodL','nf','nb','nm',D.fr,1),e('back','hpsL','nc'),'kapyaka');
+ add(e('hoodR','nf','nb','nm',0,D.fr),e('front','nc','hpsL'),'kapyaka');add(e('hoodR','nf','nb','nm',D.fr,1),e('back','hpsR','nc'),'kapyaka');add(e('hoodL','ft','nb','tt'),e('hoodR','ft','nb','tt'),'kaport');
+ return L}
+function freeDefs(B){const L=[],e=(p,from,to,via)=>({p,from,to,via,t0:0,t1:1}),add=(a,g)=>{if(B[a.p])L.push([a,g])};
+ if(!B.waist){add(e('front','hemL','hemR'),'etek');add(e('back','hemL','hemR'),'etek')}
+ if(!B.cuffL){add(e('sleeveL','cufR','cufL'),'kolagz');add(e('sleeveR','cufR','cufL'),'kolagz')}
+ if(!B.band&&!B.hoodL){add(e('front','hpsL','hpsR'),'yakaagz');add(e('back','hpsL','hpsR'),'yakaagz')}
+ add(e('band','tl','tr'),'ribust');add(e('cuffL','bl','br'),'ribust');add(e('cuffR','bl','br'),'ribust');add(e('waist','bl','br'),'ribust');
+ add(e('hoodL','ft','nf'),'kapon');add(e('hoodR','ft','nf'),'kapon');add({p:'pocket',all:1},'cep');return L}
+/* ---- seam types ---- */
+const STY={duz:{n:'Düz dikiş (301)',sa:1,sl:2.5,L:[]},overlok:{n:'Overlok (504/514)',sa:.8,sl:3,L:[]},flatlok:{n:'Flatlok (607)',sa:.4,sl:3,L:[{o:.12,b:1},{o:.34,b:1},{z:.34,ph:0,c2:1},{z:.34,ph:1,c2:1}]},cima:{n:'Çıma',sa:1,sl:3,L:[{o:.6}]},cift:{n:'Çift çıma',sa:1,sl:3,L:[{o:.2},{o:.8}]},recme:{n:'Reçme (406)',sa:1,sl:3,L:[{o:.3},{o:.94}]},zigzag:{n:'Zikzak',sa:.8,sl:2,L:[{z:.45,c2:1}]},recme2:{n:'Reçme 3 iğne (406)',sa:1,sl:3,L:[{o:.25},{o:.57},{o:.89},{z:.89,ph:0,c2:1,w:.25}]},ayrik:{n:'Dikilmez (ayrık)',sa:1,sl:3,L:[]}};
+const FTY={recme:{n:'Kıvırıp reçme',sa:2.5,sl:3,L:[{o:1.6},{o:2.24}]},cima:{n:'Kıvırıp çıma',sa:2,sl:3,L:[{o:1.4}]},kenar:{n:'Kenar çıması',sa:1,sl:3,L:[{o:.3}]},overlok:{n:'Overlok (açık)',sa:0,sl:3,L:[]},ham:{n:'Ham kesim',sa:0,sl:3,L:[]}};
+const SGN={sh:'Omuz',yan:'Yan',kol:'Kol takma',kalti:'Kol altı',yaka:'Yaka ribanası takma',ribuc:'Ribana uç birleşimi',manset:'Manşet takma',etekrib:'Etek ribanası takma',kapyaka:'Kapüşon yaka',kaport:'Kapüşon orta',etek:'Etek ucu',kolagz:'Kol ağzı',yakaagz:'Yaka kenarı',ribust:'Ribana katlı kenar',kapon:'Kapüşon ön kenarı',cep:'Cep kenarı'};
+const FREE=new Set(['etek','kolagz','yakaagz','ribust','kapon','cep']),isFree=g=>FREE.has(g)||g.startsWith('yama:');
+const SDEF={sh:'overlok',yan:'overlok',kol:'overlok',kalti:'overlok',yaka:'recme',ribuc:'duz',manset:'overlok',etekrib:'overlok',kapyaka:'overlok',kaport:'cift',etek:'recme',kolagz:'recme',yakaagz:'recme',ribust:'ham',kapon:'kenar',cep:'kenar'};
+function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const t=f<0?0:255,q=Math.abs(f);r=Math.round(r+(t-r)*q);g=Math.round(g+(t-g)*q);b=Math.round(b+(t-b)*q);return'#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)}
+function threadDef(){const c=S.P.fab[1],n=parseInt(c.slice(1),16),l=((n>>16)*.3+(n>>8&255)*.59+(n&255)*.11)/255;return shade(c,l>.5?-.28:.3)}
+function seamOf(g){const ct=g.startsWith('cut:')&&S.CUTS.find(q=>'cut:'+q.id==g),base=ct?(ct.sewn===false?'ayrik':'cima'):g.startsWith('yama:')?'kenar':(SDEF[g]||'overlok'),u=(S.SEAM||{})[g]||{},T0=isFree(g)?FTY:STY,t=T0[u.t]?u.t:base,T=T0[t];
+ const col=u.col||threadDef();return{t,sa:u.sa??T.sa,sl:u.sl??T.sl,col,col2:u.col2||col,g:u.g??100,side:u.side||'A'}}
+function seamName(g){if(g.startsWith('cut:')){const c=S.CUTS.find(q=>'cut:'+q.id==g);return'Kesim dikişi · '+(c?NAMES[c.base]||'':'')}if(g.startsWith('yama:'))return'Yama kenarı';return SGN[g]||g}
+function pathOf(B,sp){const b=B[sp.p];if(!b)return null;if(sp.all)return b.out.map(p=>[p.x,p.y]).concat([[b.out[0].x,b.out[0].y]]);const q=edgePath(b,sp.from,sp.to,sp.via);return q?subPath(q,sp.t0||0,sp.t1??1):null}
+function distPoly(P,x,y,max){let m=max;for(let i=1;i<P.length;i++){const ax=P[i-1][0],ay=P[i-1][1],bx=P[i][0],by=P[i][1];if(Math.min(ax,bx)-m>x||Math.max(ax,bx)+m<x||Math.min(ay,by)-m>y||Math.max(ay,by)+m<y)continue;const l2=(bx-ax)**2+(by-ay)**2||1e-9,t=cl(((x-ax)*(bx-ax)+(y-ay)*(by-ay))/l2,0,1),d=Math.hypot(ax+(bx-ax)*t-x,ay+(by-ay)*t-y);if(d<m)m=d}return m}
+function clipRuns(pts,ol){const L=plen(pts),K=Math.max(3,Math.ceil(L/.4)),q=samplePath(pts,K),runs=[],ed=(a,b)=>{let lo=a,hi=b;for(let i=0;i<16;i++){const m=[(lo[0]+hi[0])/2,(lo[1]+hi[1])/2];if(inside(ol,m[0],m[1]))lo=m;else hi=m}return lo};let cur=[],prev=null,pin=false;
+ for(const p of q){const ins=inside(ol,p[0],p[1]);if(ins){if(!pin&&prev)cur.push(ed(p,prev));cur.push(p)}else if(pin){cur.push(ed(cur[cur.length-1],p));if(cur.length>1)runs.push(cur);cur=[]}prev=p;pin=ins}if(cur.length>1)runs.push(cur);return runs}
+function seamGeo(){const{B,D}=MODEL,G={},put=(g,side,base,pts,ol,nrm)=>{if(!pts||pts.length<2)return;(G[g]=G[g]||{g,edges:[]}).edges.push({side,base,pts,ol,nrm})};
+ for(const[A,Bs,g]of seamDefs(B,D)){put(g,'A',A.p,pathOf(B,A),B[A.p].out);put(g,'B',Bs.p,pathOf(B,Bs),B[Bs.p].out)}
+ for(const[A,g]of freeDefs(B))put(g,'A',A.p,pathOf(B,A),B[A.p].out);
+ for(const ct of S.CUTS){if(!ct.ok)continue;for(const cb of[ct.base,...Object.keys(B).filter(k=>k!=ct.base&&ekey(k)==ct.base)]){if(!B[cb])continue;for(const r of clipRuns(ct.pts,B[cb].out)){put('cut:'+ct.id,'A',cb,r,B[cb].out,1);put('cut:'+ct.id,'B',cb,r,B[cb].out,-1)}}}
+ for(const pc of MODEL.pieces)if(pc.user&&pc.kind=='patch')put('yama:'+pc.id,'A',pc.id,pc.poly.map(p=>[p.x,p.y]).concat([[pc.poly[0].x,pc.poly[0].y]]),pc.poly);
+ const TP={};for(const g in G){const st=seamOf(g);for(const e of G[g].edges)(TP[e.base]=TP[e.base]||[]).push({pts:e.pts,sa:st.sa,gat:st.g})}
+ MODEL.SG=G;MODEL.TP=TP}
+function offPts(pts,o,ol,nrm){const n=pts.length,N=[];for(let i=0;i<n;i++){const a=pts[Math.max(0,i-1)],b=pts[Math.min(n-1,i+1)],tx=b[0]-a[0],ty=b[1]-a[1],l=Math.hypot(tx,ty)||1;N.push([-ty/l,tx/l])}
+ let sg=nrm||0;if(!sg){const m=n>>1;sg=inside(ol,pts[m][0]+N[m][0]*.4,pts[m][1]+N[m][1]*.4)?1:-1}return{P:pts.map((p,i)=>[p[0]+N[i][0]*o*sg,p[1]+N[i][1]*o*sg]),N,sg}}
+function stitchLines(){const out=[];if(!MODEL||!MODEL.SG)return out;
+ for(const g in MODEL.SG){const st=seamOf(g),T=(isFree(g)?FTY:STY)[st.t];if(!T||!T.L.length)continue;
+  for(const e of MODEL.SG[g].edges)for(const l of T.L){if(!l.b&&!l.z&&!isFree(g)&&e.side!=st.side)continue;if(l.w&&!isFree(g)&&e.side!=st.side)continue;const L=plen(e.pts);if(L<1)continue;
+   if(l.z){const K=Math.max(3,Math.round(L/(st.sl/10))+1),q=samplePath(e.pts,K),{N,sg}=offPts(q,0,e.ol,e.nrm);const lo=l.w||.03;out.push({base:e.base,zig:1,col:l.c2?st.col2:st.col,sl:st.sl/10,P:q.map((p,i)=>{const o=(i+(l.ph||0))%2?l.z:lo;return[p[0]+N[i][0]*o*sg,p[1]+N[i][1]*o*sg]})})}
+   else{const q=samplePath(e.pts,Math.max(2,Math.ceil(L/.4)+1)),r=offPts(q,l.o,e.ol,e.nrm);out.push({base:e.base,zig:0,col:l.c2?st.col2:st.col,sl:st.sl/10,P:r.P.filter(p=>inside(e.ol,p[0],p[1]))})}}}
+ return out}
+function allowance(pc){const P=pc.poly,n=P.length,TP=MODEL.TP[pc.base]||[],sa=new Float32Array(n);if(n<3)return null;
+ for(let i=0;i<n;i++){let best=.35,v=1;for(const t of TP){const d=distPoly(t.pts,P[i].x,P[i].y,best);if(d<best){best=d;v=t.sa}}sa[i]=v}
+ let A=0;for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n];A+=a.x*b.y-b.x*a.y}const sg=A>0?1:-1,out=[];
+ for(let i=0;i<n;i++){const p=P[(i-1+n)%n],c=P[i],q=P[(i+1)%n],l1=Math.hypot(c.x-p.x,c.y-p.y)||1,l2=Math.hypot(q.x-c.x,q.y-c.y)||1,e1=[(c.y-p.y)/l1*sg,-(c.x-p.x)/l1*sg],e2=[(q.y-c.y)/l2*sg,-(q.x-c.x)/l2*sg];let nx=e1[0]+e2[0],ny=e1[1]+e2[1];const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l;const m=Math.max(.45,nx*e2[0]+ny*e2[1]);out.push([c.x+nx*sa[i]/m,c.y+ny*sa[i]/m])}
+ return out}
+
+/* ================= fabric textures ================= */
+const TEX={};
+function texCanvas(kind){if(TEX[kind])return TEX[kind];const N=256,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d'),im=g.createImageData(N,N),Dd=im.data;let sd=9;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+ const vn=cells=>{const a=[];for(let i=0;i<cells*cells;i++)a.push(rnd());const G=(i,j)=>a[((j%cells+cells)%cells)*cells+((i%cells+cells)%cells)];return(x,y)=>{const fx=x/N*cells,fy=y/N*cells,ix=Math.floor(fx),iy=Math.floor(fy),tx=fx-ix,ty=fy-iy,sx=tx*tx*(3-2*tx),sy=ty*ty*(3-2*ty);return lerp(lerp(G(ix,iy),G(ix+1,iy),sx),lerp(G(ix,iy+1),G(ix+1,iy+1),sx),sy)}};
+ const n1=vn(16),n2=vn(64),n3=vn(128);let pts=null;
+ if(kind=='leather'){pts=[];for(let i=0;i<90;i++)pts.push([rnd()*N,rnd()*N])}
+ const rows=[],cols=[];for(let i=0;i<N;i++){rows.push(rnd());cols.push(rnd())}
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){let v=200;
+  if(kind=='knit'||kind=='knit2'||kind=='melange'){const C=kind=='knit'?32:24,cw=N/C,rh=N/(C*1.25|0)*1,cx=(x%cw)/cw,cy=(y%rh)/rh,leg=Math.abs(cx-.5)*2,dv=Math.abs(leg-(1-cy)*.92-.04);v=165+80*Math.max(0,1-dv*3)-(leg<.07?28:0)+(n1(x,y)-.5)*18;
+   if(kind=='melange'){const m=n3(x,y);v*=.8+.32*m;if(n2(x,y)>.78)v*=.8}}
+  else if(kind=='fleece')v=200+(n1(x,y)-.5)*30+(n2(x,y)-.5)*46+(n3(x,y)-.5)*40;
+  else if(kind=='rib'){const p=Math.cos(2*PI*x*8/N);v=128+112*Math.pow(.5+.5*p,.7)+(n3(x,y)-.5)*24}
+  else if(kind=='pique'){const C=16,cw=N/C,dx=(x%cw)/cw-.5,dy=(y%cw)/cw-.5,d=Math.hypot(dx,dy);v=228-110*Math.max(0,1-d/.3)+(n3(x,y)-.5)*16}
+  else if(kind=='leather'){let a=1e9,b=1e9;for(const p of pts){let dx=Math.abs(p[0]-x),dy=Math.abs(p[1]-y);dx=Math.min(dx,N-dx);dy=Math.min(dy,N-dy);const d=dx*dx+dy*dy;if(d<a){b=a;a=d}else if(d<b)b=d}
+   const cr=1-sm(0,9,Math.sqrt(b)-Math.sqrt(a));v=215-90*cr+(n3(x,y)-.5)*22+(n1(x,y)-.5)*20}
+  else if(kind=='twill'){const s=Math.sin(2*PI*(x+y)/8);v=165+55*s+(cols[x]-.5)*55+(n2(x,y)-.5)*20;if(rows[y]>.93)v+=25}
+  else if(kind=='gab'){const s=Math.sin(2*PI*(2*x+y)/8);v=195+38*s+(n3(x,y)-.5)*16}
+  else if(kind=='cord'){const p=(x*5/N)%1;v=95+150*Math.pow(Math.sin(PI*p),.6)+(n3(x,y)-.5)*30}
+  else if(kind=='linen'){const wv=((x>>1)+(y>>1))%2?12:-12;v=188+wv+(rows[y]-.5)*50+(cols[x]-.5)*50+(rows[y]>.95?-35:0)+(cols[x]>.96?-30:0)}
+  const i=(y*N+x)*4;Dd[i]=Dd[i+1]=Dd[i+2]=cl(v,0,255);Dd[i+3]=255}
+ g.putImageData(im,0,0);return TEX[kind]=c}
+const SWC={};
+function swatchURL(type,color,px=64){const k=type+color+px;if(SWC[k])return SWC[k];const c=document.createElement('canvas');c.width=c.height=px;const g=c.getContext('2d');g.fillStyle=color;g.fillRect(0,0,px,px);g.globalCompositeOperation='multiply';g.drawImage(texCanvas(FABS[type].tex),0,0,px,px);return SWC[k]=c.toDataURL()}
+const DEF_RIB=()=>['rib',S.P.fab[1]];
+function fabOf(pc){const k=FABS[(S.FAB[pc.id]||[])[0]]?S.FAB[pc.id]:S.FAB[pc.base];if(k&&FABS[k[0]])return k;return['band','cuffL','cuffR','waist'].includes(pc.base)?DEF_RIB():S.P.fab}
+
+/* ================= model build + simulation ================= */
+let MODEL=null,SIM=null;
+function lightBuild(){const{B,D}=genBases();MODEL={B,D,pieces:finalPieces(B)};seamGeo();MODEL.lines=stitchLines();MODEL.shift={};for(const pc of MODEL.pieces){const ms=[...pc.id.matchAll(/\.(k\d+)([ab])/g)];if(!ms.length)continue;let cx=0,cy=0;pc.poly.forEach(q=>{cx+=q.x;cy+=q.y});cx/=pc.poly.length;cy/=pc.poly.length;let dx=0,dy=0;for(const m of ms){const ct=S.CUTS.find(c=>c.id==m[1]);if(!ct)continue;const a=ct.pts[0],b=ct.pts[ct.pts.length-1],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/l,ny=(b[0]-a[0])/l,sg=((cx-a[0])*nx+(cy-a[1])*ny)>0?1:-1;dx+=nx*sg*4;dy+=ny*sg*4}MODEL.shift[pc.id]=[dx,dy]}MODEL.allow={};if(U.showSA)for(const pc of MODEL.pieces)if(pc.kind!='free')MODEL.allow[pc.id]=allowance(pc);renderSeamList()}
+function rebuild(){
+ ensureAvatar();if(!MODEL)lightBuild();const{B,D,pieces}=MODEL;
+ const tip=bodyWrap(S.P.front,S.P.front.sw/2,S.P.front.sd,1);CTX.t0=Math.max(-3,(tip[0]-AV.J[0])*AV.d[0]+(tip[1]-AV.J[1])*AV.d[1]);
+ if(!window.Delaunator)return;
+ const h=S.P.q,old=SIM,PC=[];let N=0;
+ for(const pc of pieces){if(pc.kind=='free')continue;if(pc.kind=='patch'&&!B[pc.host]&&!MODEL.B[pc.host])continue;const m=meshPiece(pc.poly,pc.kind=='patch'?Math.min(h,1.6):h);if(!m||!m.tris.length)continue;PC.push({pc,m,o:N});N+=m.xy.length}
+ const pos=new Float32Array(N*3),prv=new Float32Array(N*3),vel=new Float32Array(N*3),wr=new Float32Array(N*3),mar=new Float32Array(N),xy=new Float32Array(N*2),bas=[],kin=new Uint8Array(N);
+ const W={};for(const id in B)W[id]=wrapFor(id,B,D);
+ // carry over
+ const OH={};if(old){for(let i=0;i<old.N;i++){const b=old.bas[i],k=Math.floor(old.xy[i*2]/3)+','+Math.floor(old.xy[i*2+1]/3);(OH[b]=OH[b]||{});(OH[b][k]=OH[b][k]||[]).push(i)}}
+ let carried=0,real=0;
+ for(const P of PC){const{pc,m,o}=P,fb=FABS[fabOf(pc)[0]],w=W[pc.base];
+  for(let j=0;j<m.xy.length;j++){const g=o+j,[x,y]=m.xy[j];xy[g*2]=x;xy[g*2+1]=y;bas[g]=pc.base;mar[g]=.5+fb.th*.8;
+   if(pc.kind=='patch'){kin[g]=1;continue}real++;
+   const q=w?w(x,y):[0,0,0];wr[g*3]=q[0];wr[g*3+1]=q[1];wr[g*3+2]=q[2];let p=q;
+   const H=OH[pc.base];if(H){let best=-1,bd=9;const ix=Math.floor(x/3),iy=Math.floor(y/3);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=H[(ix+a)+','+(iy+b)];if(L)for(const i of L){const d=(old.xy[i*2]-x)**2+(old.xy[i*2+1]-y)**2;if(d<bd){bd=d;best=i}}}
+    if(best>=0){carried++;p=[old.pos[best*3]+q[0]-old.wr[best*3],old.pos[best*3+1]+q[1]-old.wr[best*3+1],old.pos[best*3+2]+q[2]-old.wr[best*3+2]]}}
+   pos[g*3]=p[0];pos[g*3+1]=p[1];pos[g*3+2]=p[2]}}
+ // outward winding per piece
+ for(const{pc,m,o}of PC){const T=m.tris,b=pc.kind=='patch'?pc.host:pc.base,arm=/^(sleeve|cuff)/.test(b),sg=/L$/.test(b)?1:-1,J=[sg*AV.J[0],AV.J[1]],dd=[sg*AV.d[0],AV.d[1]];let acc=0;
+  for(let t=0;t<T.length;t+=3){const a=(o+T[t])*3,bq=(o+T[t+1])*3,c=(o+T[t+2])*3,ux=pos[bq]-pos[a],uy=pos[bq+1]-pos[a+1],uz=pos[bq+2]-pos[a+2],vx=pos[c]-pos[a],vy=pos[c+1]-pos[a+1],vz=pos[c+2]-pos[a+2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,cx=(pos[a]+pos[bq]+pos[c])/3,cy=(pos[a+1]+pos[bq+1]+pos[c+1])/3,cz=(pos[a+2]+pos[bq+2]+pos[c+2])/3;
+   let ax=0,ay=cy;if(arm){const tt=(cx-J[0])*dd[0]+(cy-J[1])*dd[1];ax=J[0]+dd[0]*tt;ay=J[1]+dd[1]*tt}acc+=nx*(cx-ax)+ny*(cy-ay)+nz*cz}
+  if(acc<0)for(let t=0;t<T.length;t+=3){const x=T[t+1];T[t+1]=T[t+2];T[t+2]=x}}
+ // constraints
+ const ci=[],rest=[],stf=[],lim=[],gw=new Float32Array(N).fill(1),gat=(b,x,y)=>{for(const t of(MODEL.TP[b]||[]))if(t.gat<100&&distPoly(t.pts,x,y,.6)<.6)return t.gat;return 100};
+ for(const{pc,m,o}of PC){if(pc.kind=='patch')continue;const fb=FABS[fabOf(pc)[0]],E=new Map(),T=m.tris,ek=(a,b)=>a<b?a*1e6+b:b*1e6+a,nb=m.nb;for(let j=0;j<m.xy.length;j++)gw[o+j]=fb.gw||1;
+  for(let t=0;t<T.length;t+=3)for(let k=0;k<3;k++){const a=T[t+k],b=T[t+(k+1)%3],c=T[t+(k+2)%3],K=ek(a,b);if(!E.has(K))E.set(K,[a,b,[]]);E.get(K)[2].push(c)}
+  const d2=(a,b)=>Math.hypot(m.xy[a][0]-m.xy[b][0],m.xy[a][1]-m.xy[b][1]);
+  const L0=fb.ks>=1?1.05:fb.ks>=.85?1.12:0;
+  for(const[a,b,op]of E.values()){let r=d2(a,b),k=fb.ks,lm=L0;if(a<nb&&b<nb&&(Math.abs(a-b)==1||Math.abs(a-b)==nb-1)){const gg=gat(pc.base,(m.xy[a][0]+m.xy[b][0])/2,(m.xy[a][1]+m.xy[b][1])/2);if(gg<100){r*=gg/100;k=1;lm=0}}ci.push(o+a,o+b);rest.push(r);stf.push(k);lim.push(lm);if(op.length==2&&fb.kb>0){ci.push(o+op[0],o+op[1]);rest.push(d2(op[0],op[1]));stf.push(fb.kb);lim.push(0)}}}
+ // boundary lookup per base
+ const BV={},AVx={};for(const{pc,m,o}of PC){(BV[pc.base]=BV[pc.base]||[]);(AVx[pc.base]=AVx[pc.base]||[]);for(let j=0;j<m.xy.length;j++){const r={g:o+j,x:m.xy[j][0],y:m.xy[j][1],pc:pc.id};if(j<m.nb)BV[pc.base].push(r);AVx[pc.base].push(r)}}
+ const nearest=(L,x,y,max)=>{let b=null,bd=max*max;if(L)for(const r of L){const d=(r.x-x)**2+(r.y-y)**2;if(d<bd){bd=d;b=r}}return b};
+ const sw=[],SA=[],SB=[],SC=[],STt=[];
+ const projS=(P,x,y)=>{let best=1e9,bs=0,acc=0;for(let i=1;i<P.length;i++){const ax=P[i-1][0],ay=P[i-1][1],bx=P[i][0],by=P[i][1],l=Math.hypot(bx-ax,by-ay)||1e-9,t=cl(((x-ax)*(bx-ax)+(y-ay)*(by-ay))/(l*l),0,1),d=Math.hypot(ax+(bx-ax)*t-x,ay+(by-ay)*t-y);if(d<best){best=d;bs=acc+t*l}acc+=l}return[best,bs,acc]};
+ const onPath=(L,P,tol)=>{const out=[];if(!L)return out;for(const r of L){const[d,sv,tot]=projS(P,r.x,r.y);if(d<tol)out.push({g:r.g,f:tot?sv/tot:0,s:sv,pc:r.pc})}return out.sort((a,b)=>a.f-b.f)};
+ const tie=(v,O,key)=>{if(O.length<1)return;let j=0;while(j<O.length-2&&O[j+1][key]<v[key])j++;const a=O[j],b=O[Math.min(j+1,O.length-1)],den=b[key]-a[key],t=a===b||den<=1e-9?0:cl((v[key]-a[key])/den,0,1);SA.push(v.g);SB.push(a.g);SC.push(b.g);STt.push(t);sw.push(v.g,t<.5?a.g:b.g)};
+ for(const[A,Bs,sg]of seamDefs(B,D)){if(seamOf(sg).t=='ayrik')continue;const pa=pathOf(B,A),pb=pathOf(B,Bs);if(!pa||!pb)continue;const VA=onPath(BV[A.p],pa,.12),VB=onPath(BV[Bs.p],pb,.12);if(!VA.length||!VB.length)continue;
+  for(const v of VA)tie(v,VB,'f');for(const v of VB)tie(v,VA,'f')}
+ // cut seams (+ biye paths)
+ const CS=[];for(const ct of S.CUTS)for(const cb of[ct.base,...Object.keys(B).filter(k=>k!=ct.base&&ekey(k)==ct.base)]){if(!ct.ok||!B[cb]||!BV[cb])continue;const sewn=seamOf('cut:'+ct.id).t!='ayrik',pairs=[];
+  for(const run of clipRuns(ct.pts,B[cb].out)){const V=onPath(BV[cb],run,.12),grp={};V.forEach(v=>(grp[v.pc]=grp[v.pc]||[]).push(v));const ids=Object.keys(grp);if(ids.length<2)continue;
+   for(const id of ids){const O=V.filter(v=>v.pc!=id);for(const v of grp[id]){if(sewn)tie(v,O,'s');if(id==ids[0]){let bj=O[0];for(const o of O)if(Math.abs(o.s-v.s)<Math.abs(bj.s-v.s))bj=o;pairs.push([v.g,bj.g])}}}}
+  CS.push({ct,pairs})}
+ // patches
+ const KIN=[],KW=[];for(const{pc,m,o}of PC){if(pc.kind!='patch')continue;const HT=PC.filter(q=>q.pc.base==pc.host);
+  for(let j=0;j<m.xy.length;j++){const[x,y]=m.xy[j];let f=null;
+   for(const q of HT){const T=q.m.tris,X=q.m.xy;for(let t=0;t<T.length&&!f;t+=3){const A=X[T[t]],Bq=X[T[t+1]],C=X[T[t+2]],d=(Bq[1]-C[1])*(A[0]-C[0])+(C[0]-Bq[0])*(A[1]-C[1]);if(Math.abs(d)<1e-9)continue;
+    const wa=((Bq[1]-C[1])*(x-C[0])+(C[0]-Bq[0])*(y-C[1]))/d,wb=((C[1]-A[1])*(x-C[0])+(A[0]-C[0])*(y-C[1]))/d,wc=1-wa-wb;if(wa>-.02&&wb>-.02&&wc>-.02)f=[q.o+T[t],q.o+T[t+1],q.o+T[t+2],wa,wb,wc]}if(f)break}
+   if(!f){const r=nearest(AVx[pc.host],x,y,80);f=r?[r.g,r.g,r.g,1,0,0]:[-1,-1,-1,0,0,0]}KIN.push(o+j,f[0],f[1],f[2]);KW.push(f[3],f[4],f[5])}}
+ const clu=new Int32Array(N);for(let i=0;i<N;i++)clu[i]=i;const fd=i=>{while(clu[i]!=i){clu[i]=clu[clu[i]];i=clu[i]}return i};for(let c=0;c<sw.length;c+=2){const a=fd(sw[c]),b=fd(sw[c+1]);if(a!=b)clu[a]=b}for(let i=0;i<N;i++)clu[i]=fd(i);
+ const bmap={},basI=new Int16Array(N);for(let i=0;i<N;i++){const b=bas[i];if(!(b in bmap))bmap[b]=Object.keys(bmap).length;basI[i]=bmap[b]}
+ // stitch dashes mapped onto cloth
+ const TL={};for(const{pc,m,o}of PC){const Lm=TL[pc.base]=TL[pc.base]||new Map(),T=m.tris,X=m.xy;for(let t=0;t<T.length;t+=3){const A=X[T[t]],Bq=X[T[t+1]],C=X[T[t+2]],rec=[o+T[t],o+T[t+1],o+T[t+2],A[0],A[1],Bq[0],Bq[1],C[0],C[1]];
+  for(let i=Math.floor(Math.min(A[0],Bq[0],C[0])/4);i<=Math.floor(Math.max(A[0],Bq[0],C[0])/4);i++)for(let j=Math.floor(Math.min(A[1],Bq[1],C[1])/4);j<=Math.floor(Math.max(A[1],Bq[1],C[1])/4);j++){const k=i*10007+j;let a=Lm.get(k);if(!a)Lm.set(k,a=[]);a.push(rec)}}}
+ const loc=(b,x,y)=>{const Lm=TL[b];if(!Lm)return null;const a=Lm.get(Math.floor(x/4)*10007+Math.floor(y/4));if(!a)return null;for(const r of a){const d=(r[6]-r[8])*(r[3]-r[7])+(r[7]-r[5])*(r[4]-r[8]);if(Math.abs(d)<1e-9)continue;const wa=((r[6]-r[8])*(x-r[7])+(r[7]-r[5])*(y-r[8]))/d,wb=((r[8]-r[4])*(x-r[7])+(r[3]-r[7])*(y-r[8]))/d,wc=1-wa-wb;if(wa>-.02&&wb>-.02&&wc>-.02)return[r[0],r[1],r[2],wa,wb,wc]}return null};
+ const STG={};for(const ln of stitchLines()){const P=ln.P;if(P.length<2)continue;const segs=[];if(ln.zig){for(let i=1;i<P.length;i++)segs.push([P[i-1],P[i]])}else{const cum=[0];for(let i=1;i<P.length;i++)cum.push(cum[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));const tot=cum[cum.length-1],st=Math.max(.2,ln.sl),gp=st*.5;let i=1;const at=d=>{while(i<P.length-1&&cum[i]<d)i++;const l=cum[i]-cum[i-1],t=l?cl((d-cum[i-1])/l,0,1):0;return[lerp(P[i-1][0],P[i][0],t),lerp(P[i-1][1],P[i][1],t)]};for(let d=gp*.5;d+st<=tot;d+=st+gp){const a=at(d),b=at(d+st);segs.push([a,b])}}
+  const G=STG[ln.col]=STG[ln.col]||{K:[],W:[]};for(const[a,b]of segs){const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,nx=-dy/l*(ln.zig?.045:.07),ny=dx/l*(ln.zig?.045:.07),cs=[[a[0]+nx,a[1]+ny],[a[0]-nx,a[1]-ny],[b[0]+nx,b[1]+ny],[b[0]-nx,b[1]-ny]].map(c=>loc(ln.base,c[0],c[1]));if(cs.some(c=>!c))continue;for(const c of cs){G.K.push(c[0],c[1],c[2]);G.W.push(c[3],c[4],c[5])}}}
+ SIM={N,pos,prv,vel,wr,mar,xy,bas,kin,SA:Int32Array.from(SA),SB:Int32Array.from(SB),SC:Int32Array.from(SC),STt:Float32Array.from(STt),basI,clu,gw,lim:Float32Array.from(lim),sr:Math.max(.9,h*.55),STG,ci:Int32Array.from(ci),rest:Float32Array.from(rest),stf:Float32Array.from(stf),sw:Int32Array.from(sw),PC,CS,KIN:Int32Array.from(KIN),KW:Float32Array.from(KW),hit:new Uint8Array(N),still:0,active:true};
+ const fresh=real?carried/real<.75:true;
+ if(fresh)SIM.vel.fill(0);
+ updateKin();for(let i=0;i<(fresh?140:6);i++)step(1/120,fresh?8:10);
+ build3D();refreshReadouts()}
+function collide(A,i,m){const d=sdfAt(A[i],A[i+1],A[i+2],GR3);if(d>=m)return 0;const l=Math.hypot(GR3[0],GR3[1],GR3[2]);if(l<1e-6)return 0;const p=m-d;A[i]+=GR3[0]/l*p;A[i+1]+=GR3[1]/l*p;A[i+2]+=GR3[2]/l*p;return 1}
+function step(dt,iters){const s=SIM;if(!s||!s.N)return 0;const{N,pos,prv,vel,ci,rest,stf,sw,mar,kin,hit,gw,lim}=s,G=980*dt,damp=.985;
+ for(let i=0;i<N;i++){if(kin[i])continue;const j=i*3;vel[j+1]-=G*gw[i];vel[j]*=damp;vel[j+1]*=damp;vel[j+2]*=damp;prv[j]=pos[j];prv[j+1]=pos[j+1];prv[j+2]=pos[j+2];pos[j]+=vel[j]*dt;pos[j+1]+=vel[j+1]*dt;pos[j+2]+=vel[j+2]*dt}
+ const M=ci.length>>1,Q=sw.length>>1;
+ for(let it=0;it<iters;it++){
+  for(let c=0;c<M;c++){const a=ci[c*2]*3,b=ci[c*2+1]*3,dx=pos[b]-pos[a],dy=pos[b+1]-pos[a+1],dz=pos[b+2]-pos[a+2],d=Math.sqrt(dx*dx+dy*dy+dz*dz);if(d<1e-7)continue;let r=rest[c],k=stf[c];if(d<r)k*=.5;const f=(d-r)/d*k*.5;pos[a]+=dx*f;pos[a+1]+=dy*f;pos[a+2]+=dz*f;pos[b]-=dx*f;pos[b+1]-=dy*f;pos[b+2]-=dz*f}
+  sewPass(.9);
+  if(it%2||it==iters-1)for(let i=0;i<N;i++)if(!kin[i])hit[i]=collide(pos,i*3,mar[i])}
+ for(let c=0;c<M;c++){const L=lim[c];if(!L)continue;const a=ci[c*2]*3,b=ci[c*2+1]*3,dx=pos[b]-pos[a],dy=pos[b+1]-pos[a+1],dz=pos[b+2]-pos[a+2],d=Math.sqrt(dx*dx+dy*dy+dz*dz),mx=rest[c]*L;if(d>mx){const f=(d-mx)/d*.5;pos[a]+=dx*f;pos[a+1]+=dy*f;pos[a+2]+=dz*f;pos[b]-=dx*f;pos[b+1]-=dy*f;pos[b+2]-=dz*f}}
+ if(s.sr)selfCollide();sewPass(1);sewPass(1);
+ let mx=0;for(let i=0;i<N;i++){if(kin[i])continue;const j=i*3;let vx=(pos[j]-prv[j])/dt,vy=(pos[j+1]-prv[j+1])/dt,vz=(pos[j+2]-prv[j+2])/dt;if(hit[i]){vx*=.55;vy*=.55;vz*=.55}vel[j]=vx;vel[j+1]=vy;vel[j+2]=vz;mx=Math.max(mx,Math.abs(vx)+Math.abs(vy)+Math.abs(vz))}
+ return mx*dt}
+function sewPass(k){const{pos,SA,SB,SC,STt}=SIM;for(let c=0;c<SA.length;c++){const a=SA[c]*3,b=SB[c]*3,e=SC[c]*3,t=STt[c],u=1-t,tx=pos[b]*u+pos[e]*t-pos[a],ty=pos[b+1]*u+pos[e+1]*t-pos[a+1],tz=pos[b+2]*u+pos[e+2]*t-pos[a+2],l=k/(1+u*u+t*t);
+ pos[a]+=tx*l;pos[a+1]+=ty*l;pos[a+2]+=tz*l;pos[b]-=tx*l*u;pos[b+1]-=ty*l*u;pos[b+2]-=tz*l*u;pos[e]-=tx*l*t;pos[e+1]-=ty*l*t;pos[e+2]-=tz*l*t}}
+function selfCollide(){const s=SIM,{N,pos,basI,xy,clu,kin}=s,r=s.sr,r2=r*r,inv=1/r,TS=s.HT||(s.HT=new Int32Array(32768)),NX=s.HN&&s.HN.length==N?s.HN:(s.HN=new Int32Array(N)),ex=(1.35*r)**2;TS.fill(-1);
+ const hk=(x,y,z)=>((x*73856093)^(y*19349663)^(z*83492791))&32767;
+ for(let i=0;i<N;i++){const k=hk(Math.floor(pos[i*3]*inv),Math.floor(pos[i*3+1]*inv),Math.floor(pos[i*3+2]*inv));NX[i]=TS[k];TS[k]=i}
+ for(let i=0;i<N;i++){const px=pos[i*3],py=pos[i*3+1],pz=pos[i*3+2],cx=Math.floor(px*inv),cy=Math.floor(py*inv),cz=Math.floor(pz*inv);
+  for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(let c=-1;c<=1;c++){let j=TS[hk(cx+a,cy+b,cz+c)];while(j>=0){if(j>i&&clu[i]!=clu[j]){const qx=pos[j*3]-px,qy=pos[j*3+1]-py,qz=pos[j*3+2]-pz,d2=qx*qx+qy*qy+qz*qz;
+   if(d2<r2&&d2>1e-10&&!(basI[i]==basI[j]&&(xy[i*2]-xy[j*2])**2+(xy[i*2+1]-xy[j*2+1])**2<ex)){const d=Math.sqrt(d2),f=(r-d)/d*.5,wi=kin[i]?0:1,wj=kin[j]?0:1,ws=wi+wj;if(ws){const fi=f*2*wi/ws,fj=f*2*wj/ws;pos[i*3]-=qx*fi;pos[i*3+1]-=qy*fi;pos[i*3+2]-=qz*fi;pos[j*3]+=qx*fj;pos[j*3+1]+=qy*fj;pos[j*3+2]+=qz*fj}}}j=NX[j]}}}}
+function updateKin(){const s=SIM,K=s.KIN,Wt=s.KW,NR=s.nrm,P=s.pos;for(let k=0,w=0;k<K.length;k+=4,w+=3){if(K[k+1]<0)continue;const i=K[k]*3,a=K[k+1]*3,b=K[k+2]*3,c=K[k+3]*3,wa=Wt[w],wb=Wt[w+1],wc=Wt[w+2],o=s.mar[K[k]]*.6+.12;
+ let nx=0,ny=0,nz=0;if(NR){nx=NR[a]*wa+NR[b]*wb+NR[c]*wc;ny=NR[a+1]*wa+NR[b+1]*wb+NR[c+1]*wc;nz=NR[a+2]*wa+NR[b+2]*wb+NR[c+2]*wc;const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l}
+ P[i]=P[a]*wa+P[b]*wb+P[c]*wc+nx*o;P[i+1]=P[a+1]*wa+P[b+1]*wb+P[c+1]*wc+ny*o;P[i+2]=P[a+2]*wa+P[b+2]*wb+P[c+2]*wc+nz*o}}
+
+/* ================= 3D ================= */
+let R3=null;
+function init3D(){const T=window.THREE;if(!T){$('#load3').textContent='3D kütüphanesi yüklenemedi.';return}
+ const cv=$('#c3'),ren=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.outputEncoding=T.sRGBEncoding;ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.08;
+ const sc=new T.Scene(),cam=new T.PerspectiveCamera(30,1,5,3000);
+ {const pm=new T.PMREMGenerator(ren),es=new T.Scene(),gc=document.createElement('canvas');gc.width=4;gc.height=256;const gx=gc.getContext('2d'),gr=gx.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#c9ced6');gr.addColorStop(.48,'#6a6e76');gr.addColorStop(.55,'#3a3c41');gr.addColorStop(1,'#1c1d21');gx.fillStyle=gr;gx.fillRect(0,0,4,256);
+  es.add(new T.Mesh(new T.SphereGeometry(500,32,16),new T.MeshBasicMaterial({map:new T.CanvasTexture(gc),side:T.BackSide})));
+  const pn=(w,h,x,y,z,i)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(i,i,i),side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);es.add(m)};
+  pn(260,320,260,160,300,4);pn(160,320,-360,120,-60,2);pn(420,70,0,420,-260,2.5);pn(80,360,60,80,-380,2);sc.environment=pm.fromScene(es,.03).texture;pm.dispose()}
+ sc.add(new T.HemisphereLight(0xffffff,0x3b4048,.28));const key=new T.DirectionalLight(0xfff6ea,.85);key.position.set(90,150,140);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-110,right:110,top:110,bottom:-170,near:10,far:600});key.shadow.bias=-.0006;key.shadow.normalBias=.6;sc.add(key);
+ const fill=new T.DirectionalLight(0xcfdcff,.2);fill.position.set(-150,60,-40);sc.add(fill);const rim=new T.DirectionalLight(0xffffff,.32);rim.position.set(20,90,-170);sc.add(rim);
+ const flr=new T.Mesh(new T.CircleGeometry(140,48),new T.ShadowMaterial({opacity:.32}));flr.rotation.x=-PI/2;flr.position.y=-146;flr.receiveShadow=true;sc.add(flr);
+ const gG=new T.Group(),aG=new T.Group();sc.add(gG,aG);
+ R3={T,ren,sc,cam,gG,aG,flr,mats:{},view:{yaw:.45,pitch:.06,dist:360,tx:0,ty:-42},seams:true};
+ let dn=null;cv.addEventListener('pointerdown',e=>{dn={x:e.clientX,y:e.clientY,b:e.button,sh:e.shiftKey};cv.setPointerCapture(e.pointerId)});
+ cv.addEventListener('pointermove',e=>{if(!dn)return;const dx=e.clientX-dn.x,dy=e.clientY-dn.y,v=R3.view;dn.x=e.clientX;dn.y=e.clientY;
+  if(dn.b==2||dn.sh){const s=v.dist/700;v.tx-=dx*s*Math.cos(v.yaw);v.ty+=dy*s}else{v.yaw-=dx*.01;v.pitch=cl(v.pitch+dy*.006,-.6,1.2)}R3.need=1});
+ cv.addEventListener('pointerup',()=>dn=null);cv.addEventListener('contextmenu',e=>e.preventDefault());
+ cv.addEventListener('wheel',e=>{e.preventDefault();R3.view.dist=cl(R3.view.dist*(1+e.deltaY*.0012),70,700);R3.need=1},{passive:false});
+ new ResizeObserver(()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();R3.need=1}).observe(cv);
+ $('#load3').hidden=true}
+function matFor(type,color){const k=type+color;if(R3.mats[k])return R3.mats[k];const T=R3.T,F=FABS[type],tx=new T.CanvasTexture(texCanvas(F.tex));tx.wrapS=tx.wrapT=T.RepeatWrapping;tx.encoding=T.sRGBEncoding;tx.anisotropy=Math.min(8,R3.ren.capabilities.getMaxAnisotropy());
+ const bm=new T.CanvasTexture(texCanvas(F.tex));bm.wrapS=bm.wrapT=T.RepeatWrapping;
+ const m=new T.MeshStandardMaterial({map:tx,bumpMap:bm,bumpScale:F.bump*.06,roughness:F.ro,metalness:0,side:T.FrontSide});m.color.setStyle(color).convertSRGBToLinear();
+ const mb=new T.MeshStandardMaterial({map:tx,roughness:1,metalness:0,side:T.BackSide});mb.color.setStyle(shade(color,-.55)).convertSRGBToLinear();m.userData.back=mb;
+ const lv=new T.Color().setStyle(color);m.userData.light=(lv.r*.3+lv.g*.59+lv.b*.11)>.45;return R3.mats[k]=m}
+function buildAvatar(){const T=R3.T,Gr=R3.aG;Gr.children.slice().forEach(c=>{c.geometry.dispose();Gr.remove(c)});
+ const{F,nx,ny,nz,x0,y0,z0,h}=AV.G,nxy=nx*ny,cx=nx-1,cxy=(nx-1)*(ny-1),cid=new Int32Array(cxy*(nz-1)).fill(-1),P=[],N=[],I=[],v=new Float32Array(8);
+ const E=[[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]],CO=[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[0,0,1],[1,0,1],[0,1,1],[1,1,1]];
+ for(let k=0;k<nz-1;k++)for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){const o=i+nx*j+nxy*k;v[0]=F[o];v[1]=F[o+1];v[2]=F[o+nx];v[3]=F[o+nx+1];v[4]=F[o+nxy];v[5]=F[o+nxy+1];v[6]=F[o+nxy+nx];v[7]=F[o+nxy+nx+1];
+  let neg=0;for(let q=0;q<8;q++)if(v[q]<0)neg++;if(!neg||neg==8)continue;let sx=0,sy=0,sz=0,c=0;
+  for(const[a,b]of E)if((v[a]<0)!=(v[b]<0)){const t=v[a]/(v[a]-v[b]);sx+=CO[a][0]+(CO[b][0]-CO[a][0])*t;sy+=CO[a][1]+(CO[b][1]-CO[a][1])*t;sz+=CO[a][2]+(CO[b][2]-CO[a][2])*t;c++}
+  let px=x0+(i+sx/c)*h,py=y0+(j+sy/c)*h,pz=z0+(k+sz/c)*h;const dd=sdfAt(px,py,pz,GR3),l=Math.hypot(GR3[0],GR3[1],GR3[2])||1;if(Math.abs(dd)<h){px-=GR3[0]/l*dd;py-=GR3[1]/l*dd;pz-=GR3[2]/l*dd}
+  cid[i+cx*j+cxy*k]=P.length/3;P.push(px,py,pz);sdfAt(px,py,pz,GR3);const l2=Math.hypot(GR3[0],GR3[1],GR3[2])||1;N.push(GR3[0]/l2,GR3[1]/l2,GR3[2]/l2)}
+ const C=(i,j,k)=>cid[i+cx*j+cxy*k],AX=[[1,0,0],[0,1,0],[0,0,1]];
+ const quad=(a,b,c,d,ax,out)=>{if(a<0||b<0||c<0||d<0)return;const A3=a*3,B3=b*3,C3=c*3,D3=d*3,ux=P[C3]-P[A3],uy=P[C3+1]-P[A3+1],uz=P[C3+2]-P[A3+2],wx=P[D3]-P[B3],wy=P[D3+1]-P[B3+1],wz=P[D3+2]-P[B3+2],n=[uy*wz-uz*wy,uz*wx-ux*wz,ux*wy-uy*wx],dt=(n[0]*AX[ax][0]+n[1]*AX[ax][1]+n[2]*AX[ax][2])*out;
+  if(dt>=0)I.push(a,b,c,a,c,d);else I.push(a,c,b,a,d,c)};
+ for(let k=1;k<nz-1;k++)for(let j=1;j<ny-1;j++)for(let i=1;i<nx-1;i++){const o=i+nx*j+nxy*k,f0=F[o]<0,out=f0?1:-1;
+  if(f0!=(F[o+1]<0))quad(C(i,j-1,k-1),C(i,j,k-1),C(i,j,k),C(i,j-1,k),0,out);
+  if(f0!=(F[o+nx]<0))quad(C(i-1,j,k-1),C(i,j,k-1),C(i,j,k),C(i-1,j,k),1,out);
+  if(f0!=(F[o+nxy]<0))quad(C(i-1,j-1,k),C(i,j-1,k),C(i,j,k),C(i-1,j,k),2,out)}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setIndex(I);
+ const SK={siyah:'#141517',manken:'#dcd6cd',gri:'#8e9196',ten:'#d9b394',esmer:'#8c5d40'},sk=S.P.man.skin||'siyah',gl=sk=='siyah',mat=new T.MeshPhysicalMaterial({color:new T.Color().setStyle(SK[sk]||SK.siyah).convertSRGBToLinear(),roughness:gl?.2:.5,metalness:0,clearcoat:gl?1:.15,clearcoatRoughness:gl?.08:.5}),m=new T.Mesh(g,mat);m.castShadow=false;m.receiveShadow=true;Gr.add(m);
+ R3.flr.position.y=AV.floor-.1;R3.need=1}
+function build3D(){if(!R3||!SIM)return;const T=R3.T,G=R3.gG;G.children.slice().forEach(c=>{c.geometry&&c.geometry.dispose();G.remove(c)});
+ const s=SIM;s.nrm=new Float32Array(s.N*3);s.meshes=[];
+ for(const P of s.PC){const{pc,m,o}=P,[ft,col]=fabOf(pc),F=FABS[ft],n=m.xy.length,g=new T.BufferGeometry(),pa=new Float32Array(n*3),uv=new Float32Array(n*2);
+  for(let j=0;j<n;j++){uv[j*2]=m.xy[j][0]/F.tile;uv[j*2+1]=-m.xy[j][1]/F.tile}
+  g.setAttribute('position',new T.BufferAttribute(pa,3));g.setAttribute('normal',new T.BufferAttribute(new Float32Array(n*3),3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(m.tris);
+  let mat=matFor(ft,col);if(pc.kind=='patch'){mat=mat.clone();mat.polygonOffset=true;mat.polygonOffsetFactor=-2;mat.polygonOffsetUnits=-2}
+  const me=new T.Mesh(g,mat);me.castShadow=me.receiveShadow=true;me.frustumCulled=false;G.add(me);if(pc.kind!='patch'){const mi=new T.Mesh(g,matFor(ft,col).userData.back);mi.frustumCulled=false;mi.receiveShadow=true;G.add(mi)}
+  const lp=new Float32Array(m.nb*3),lg=new T.BufferGeometry();lg.setAttribute('position',new T.BufferAttribute(lp,3));const ln=new T.LineLoop(lg,new T.LineBasicMaterial({color:new T.Color().setStyle(shade(col,mat.userData.light?-.35:-.5)).convertSRGBToLinear(),transparent:true,opacity:.45}));ln.frustumCulled=false;ln.visible=R3.seams;G.add(ln);
+  s.meshes.push({P,g,pa,ln,lp})}
+ s.st=[];for(const col in s.STG){const G=s.STG[col],nc=G.K.length/3;if(!nc)continue;const pa=new Float32Array(nc*3),idx=[];for(let q=0;q<nc;q+=4)idx.push(q,q+1,q+2,q+2,q+1,q+3);const g=new T.BufferGeometry(),na=new Float32Array(nc*3);g.setAttribute('position',new T.BufferAttribute(pa,3));g.setAttribute('normal',new T.BufferAttribute(na,3));g.setIndex(idx);
+  const me=new T.Mesh(g,new T.MeshStandardMaterial({color:new T.Color().setStyle(col).convertSRGBToLinear(),roughness:.7,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));me.frustumCulled=false;G.add?0:0;R3.gG.add(me);s.st.push({me,pa,na,K:Int32Array.from(G.K),W:Float32Array.from(G.W)})}
+ s.biye=[];for(const{ct,pairs}of s.CS){if(!ct.biye||pairs.length<2)continue;const mt=new T.MeshStandardMaterial({color:new T.Color().setStyle(ct.bc||'#d23a2a').convertSRGBToLinear(),roughness:.6});const me=new T.Mesh(new T.BufferGeometry(),mt);me.castShadow=true;me.frustumCulled=false;G.add(me);s.biye.push({ct,pairs,me})}
+ sync3D()}
+function sync3D(){const s=SIM,T=R3.T;if(!s.meshes)return;
+ for(const M of s.meshes){const{P,g,pa,lp}=M,o=P.o,n=P.m.xy.length;pa.set(s.pos.subarray(o*3,(o+n)*3));g.attributes.position.needsUpdate=true;g.computeVertexNormals();s.nrm.set(g.attributes.normal.array,o*3);
+  lp.set(s.pos.subarray(o*3,(o+P.m.nb)*3));M.ln.geometry.attributes.position.needsUpdate=true;M.ln.visible=R3.seams}
+ for(const t of s.st||[]){const{pa,na,K,W}=t,P=s.pos,NR=s.nrm;for(let q=0;q<K.length;q+=3){const a=K[q]*3,b=K[q+1]*3,c=K[q+2]*3,wa=W[q],wb=W[q+1],wc=W[q+2];let nx=NR[a]*wa+NR[b]*wb+NR[c]*wc,ny=NR[a+1]*wa+NR[b+1]*wb+NR[c+1]*wc,nz=NR[a+2]*wa+NR[b+2]*wb+NR[c+2]*wc;const l=Math.hypot(nx,ny,nz)||1,o=.09/l;na[q]=nx/l;na[q+1]=ny/l;na[q+2]=nz/l;pa[q]=P[a]*wa+P[b]*wb+P[c]*wc+nx*o;pa[q+1]=P[a+1]*wa+P[b+1]*wb+P[c+1]*wc+ny*o;pa[q+2]=P[a+2]*wa+P[b+2]*wb+P[c+2]*wc+nz*o}t.me.geometry.attributes.position.needsUpdate=true;t.me.geometry.attributes.normal.needsUpdate=true;t.me.visible=R3.seams;t.me.geometry.computeBoundingSphere()}
+ for(const b of s.biye){const pts=b.pairs.map(([a,c])=>{const i=a*3,j=c*3;return new T.Vector3((s.pos[i]+s.pos[j])/2+(s.nrm[i]+s.nrm[j])*.25,(s.pos[i+1]+s.pos[j+1])/2+(s.nrm[i+1]+s.nrm[j+1])*.25,(s.pos[i+2]+s.pos[j+2])/2+(s.nrm[i+2]+s.nrm[j+2])*.25)});
+  b.me.geometry.dispose();b.me.geometry=new T.TubeGeometry(new T.CatmullRomCurve3(pts),Math.max(8,pts.length*2),Math.max(.04,(b.ct.bw||.6)/2),8,false)}
+ R3.need=1}
+function render3D(){const{cam,view:v,ren,sc}=R3;const ty=v.ty;cam.position.set(v.tx+v.dist*Math.sin(v.yaw)*Math.cos(v.pitch),ty+v.dist*Math.sin(v.pitch),v.dist*Math.cos(v.yaw)*Math.cos(v.pitch));cam.lookAt(v.tx,ty,0);ren.render(sc,cam);R3.need=0}
+
+/* ================= 2D window ================= */
+const s2=$('#s2');
+const ICON={sel:'<path d="M5 3l14 8-6 1.6L10 19z" fill="currentColor"/>',edit:'<path d="M4 18L18 4" stroke="currentColor" stroke-width="1.6"/><rect x="2" y="16" width="5" height="5" fill="currentColor"/><rect x="16" y="2" width="5" height="5" fill="none" stroke="currentColor" stroke-width="1.6"/>',add:'<path d="M3 17C8 6 14 6 20 17" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="11.5" cy="9" r="3" fill="currentColor"/><path d="M16 3v5M13.5 5.5h5" stroke="currentColor" stroke-width="1.6"/>',del:'<path d="M3 17C8 6 14 6 20 17" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="11.5" cy="9" r="3" fill="currentColor"/><path d="M13.5 4h5" stroke="currentColor" stroke-width="1.6"/>',cut:'<circle cx="6" cy="18" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="16" cy="18" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 16L18 3M14 16L5 4" stroke="currentColor" stroke-width="1.6"/>',poly:'<path d="M4 18L7 5l12 3-3 11z" fill="none" stroke="currentColor" stroke-width="1.6"/><g fill="currentColor"><rect x="2.5" y="16.5" width="3" height="3"/><rect x="5.5" y="3.5" width="3" height="3"/><rect x="17.5" y="6.5" width="3" height="3"/><rect x="14.5" y="17.5" width="3" height="3"/></g>',pan:'<path d="M8 11V5.5a1.5 1.5 0 013 0V10m0-5.5a1.5 1.5 0 013 0V10m0-4a1.5 1.5 0 013 0v7c0 4-2.5 7-6.5 7S5 17 4 14l-1-3a1.5 1.5 0 012.6-1.4L8 13" fill="none" stroke="currentColor" stroke-width="1.5"/>',fit:'<path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5" fill="none" stroke="currentColor" stroke-width="1.6"/>'};
+const TOOLS=[['sel','Seç / taşı (V)'],['edit','Nokta düzenle (A)'],['add','Nokta ekle (N)'],['del','Nokta sil (D)'],['-'],['cut','Kesim çizgisi (K)'],['poly','Poligon parça / yama (P)'],['-'],['pan','El (H)'],['fit','Sığdır (F)']];
+const HINT={sel:'Kalıba tıkla, sürükleyerek masada taşı. Dikiş kenarına tıkla: dikiş ayarları.',edit:'Noktayı ya da kenarı tut, çek. Shift+tık: çoklu seçim. Boş yerden sürükle: kutu ile seç. Ok tuşları: 1 mm. Çift tık: eğri/köşe.',add:'Kalıp kenarına tıkla, yeni nokta eklenir.',del:'Silmek istediğin noktaya tıkla. Dikiş uçları silinmez.',cut:'Kalıp noktasına ya da kenarına tıkla (turuncu işaret), sonra diğer noktaya tıkla: kesim hemen olur. Ara kırılma için boşluğa tıkla. Esc iptal.',poly:'Noktalara tıkla. İlk noktaya tıklayınca kapanır. Bir kalıbın üstüne çizersen yama olur.',pan:'Sürükleyerek kaydır. Tekerlek: yakınlaştır.'};
+$('#tools').innerHTML=TOOLS.map(([k,t])=>k=='-'?'<hr>':`<button data-tool="${k}" title="${t}" aria-label="${t}"><svg viewBox="0 0 24 24">${ICON[k]}</svg></button>`).join('');
+const offOf=id=>S.OFF[id]||U.lay[id]||[0,0];
+const pcSh=pc=>(MODEL&&MODEL.shift&&MODEL.shift[pc.id])||[0,0];
+function shAt(base,x,y){if(!MODEL||!MODEL.shift)return[0,0];let best=null,bd=1e9;for(const pc of MODEL.pieces){if(pc.base!=base||!MODEL.shift[pc.id])continue;if(inside(pc.poly,x,y))return MODEL.shift[pc.id];const P=pc.poly;for(let i=0;i<P.length;i+=2){const d=(P[i].x-x)**2+(P[i].y-y)**2;if(d<bd){bd=d;best=MODEL.shift[pc.id]}}}return best||[0,0]}
+const add2=(a,b)=>[a[0]+b[0],a[1]+b[1]];
+function baseOff(b){const B=MODEL.B;if(B[b])return offOf(B[b].kind=='patch'?B[b].host:b);const pg=S.POLYS.find(p=>p.id==b);return pg&&pg.host&&B[pg.host]?offOf(pg.host):[0,0]}
+function layout(){U.lay={};if(!MODEL)return;const B=MODEL.B,row1=['front','back','sleeveL','sleeveR','hoodL','hoodR'],row2=['band','cuffL','cuffR','waist'];let x=0,ymax=0;
+ const bb=b=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;b.out.forEach(p=>{x0=Math.min(x0,p.x);y0=Math.min(y0,p.y);x1=Math.max(x1,p.x);y1=Math.max(y1,p.y)});return[x0,y0,x1,y1]};
+ for(const id of row1){if(!B[id])continue;const[x0,y0,x1,y1]=bb(B[id]);U.lay[id]=[x-x0,-y0];x+=x1-x0+14;ymax=Math.max(ymax,y1-y0)}
+ x=0;const y2=ymax+18;for(const id of row2){if(!B[id])continue;const[x0,y0,x1]=bb(B[id]);U.lay[id]=[x-x0,y2-y0];x+=x1-x0+12}
+ U.lay.pocket=U.lay.front}
+const W2=(x,y,o)=>[x+o[0],y+o[1]];
+function toWorld(e){const r=s2.getBoundingClientRect(),v=U.v2;return[(e.clientX-r.left-v.tx)/v.z,(e.clientY-r.top-v.ty)/v.z]}
+function fit2D(){if(!MODEL)return;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const pc of MODEL.pieces){const o=pc.kind=='free'?[0,0]:offOf(pc.host&&pc.kind=='patch'?pc.host:pc.base);pc.poly.forEach(p=>{x0=Math.min(x0,p.x+o[0]);y0=Math.min(y0,p.y+o[1]);x1=Math.max(x1,p.x+o[0]);y1=Math.max(y1,p.y+o[1])})}
+ const r=s2.getBoundingClientRect();if(!r.width)return;const z=Math.min((r.width-110)/(x1-x0+6),(r.height-50)/(y1-y0+6));U.v2={z,tx:86+(r.width-96-(x1-x0)*z)/2-x0*z,ty:22+(r.height-30-(y1-y0)*z)/2-y0*z}}
+let patKeys={};
+function draw2D(){if(!MODEL)return;const v=U.v2,z=v.z,px=1/z,B=MODEL.B,sel=U.sel;let defs=`<pattern id="g1" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M1 0H0V1" fill="none" stroke="#000" stroke-opacity=".06" stroke-width="${.6*px}"/></pattern><pattern id="g10" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="url(#g1)"/><path d="M10 0H0V10" fill="none" stroke="#000" stroke-opacity=".14" stroke-width="${px}"/></pattern>`;
+ patKeys={};let h='';
+ for(const pc of MODEL.pieces){const o=pc.kind=='free'?[0,0]:add2(offOf(pc.kind=='patch'?pc.host:pc.base),pcSh(pc)),[ft,col]=fabOf(pc),pk='p'+ft+col.slice(1);
+  if(!patKeys[pk]){patKeys[pk]=1;const tl=FABS[ft].tile*2;defs+=`<pattern id="${pk}" width="${tl}" height="${tl}" patternUnits="userSpaceOnUse"><image href="${swatchURL(ft,col,96)}" width="${tl}" height="${tl}" opacity=".9"/></pattern>`}
+  const isSel=sel&&(sel.piece==pc.id||(sel.t=='cp'&&sel.base==pc.base)),d='M'+pc.poly.map(p=>(p.x+o[0]).toFixed(2)+' '+(p.y+o[1]).toFixed(2)).join('L')+'Z';
+  const al=U.showSA&&MODEL.allow[pc.id];if(al)h+=`<path d="M${al.map(q=>(q[0]+o[0]).toFixed(2)+' '+(q[1]+o[1]).toFixed(2)).join('L')}Z" fill="#fbfaf7" fill-opacity=".45" stroke="#6b6e75" stroke-width=".9" stroke-dasharray="5 3" vector-effect="non-scaling-stroke" pointer-events="none"/>`;
+  h+=`<path d="${d}" data-k="pc|${pc.id}|${pc.base}" fill="#fbfaf7" stroke="none"/><path d="${d}" fill="url(#${pk})" fill-opacity=".55" pointer-events="none"/><path d="${d}" fill="none" stroke="${isSel?'#1f6fff':'#1b1c1f'}" stroke-width="${isSel?2.2:1.1}" vector-effect="non-scaling-stroke" pointer-events="none"/>`;
+  let cx=0,cy=0;pc.poly.forEach(p=>{cx+=p.x;cy+=p.y});cx=cx/pc.poly.length+o[0];cy=cy/pc.poly.length+o[1];
+  if(pc.kind!='patch'){h+=`<path d="M${cx} ${cy-8}V${cy+8}M${cx-1.2} ${cy-6}L${cx} ${cy-8}L${cx+1.2} ${cy-6}M${cx-1.2} ${cy+6}L${cx} ${cy+8}L${cx+1.2} ${cy+6}" stroke="#1b1c1f" stroke-opacity=".5" fill="none" vector-effect="non-scaling-stroke" pointer-events="none"/>`}
+  let y0=1e9,x0=1e9,y1=-1e9;pc.poly.forEach(p=>{y0=Math.min(y0,p.y);y1=Math.max(y1,p.y);x0=Math.min(x0,p.x)});const thin=y1-y0<12;
+  let x1=-1e9;pc.poly.forEach(p=>x1=Math.max(x1,p.x));
+  h+=`<text x="${thin?x0+o[0]:cx+1.5}" y="${thin?y0+o[1]-1.2:cy-2}" font-size="${(thin?10.5:12)*px}" fill="#1b1c1f" pointer-events="none" font-weight="600">${esc(pc.name)}${thin?` <tspan font-weight="400" fill="#555">${f1(x1-x0)} × ${f1(y1-y0)} cm</tspan>`:''}</text>`;
+  if(!thin)h+=`<text x="${cx+1.5}" y="${cy-2+13*px}" font-size="${10.5*px}" fill="#555" pointer-events="none">${f1(x1-x0)} × ${f1(y1-y0)} cm</text>`;
+  if(pc.kind=='free')h+=`<text x="${cx+1.5}" y="${cy+12*px}" font-size="${10.5*px}" fill="#9a3b16" pointer-events="none">3D'de yok, bir kalıbın üstüne çiz</text>`}
+ // stitches
+ for(const ln of MODEL.lines||[]){if(ln.P.length<2)continue;const mp=ln.P[ln.P.length>>1],o=add2(baseOff(ln.base),shAt(ln.base,mp[0],mp[1]));const pts=ln.P.map(q=>(q[0]+o[0]).toFixed(2)+','+(q[1]+o[1]).toFixed(2)).join(' ');h+=`<polyline points="${pts}" fill="none" stroke="${ln.col}" stroke-width="${Math.max(.12,1.1*px)}" ${ln.zig?'':`stroke-dasharray="${ln.sl} ${ln.sl*.5}"`} pointer-events="none"/>`}
+ // seam hit lines and selected seam
+ if(MODEL.SG)for(const g in MODEL.SG){const on=sel&&sel.t=='seam'&&sel.g==g;if(U.tool!='sel'&&!on)continue;for(const e of MODEL.SG[g].edges){const mp=e.pts[e.pts.length>>1],o=add2(baseOff(e.base),shAt(e.base,mp[0],mp[1])),pts=e.pts.map(q=>(q[0]+o[0]).toFixed(2)+','+(q[1]+o[1]).toFixed(2)).join(' ');
+  if(U.tool=='sel')h+=`<polyline points="${pts}" fill="none" stroke="transparent" stroke-width="9" vector-effect="non-scaling-stroke" data-k="sm|${g}"/>`;if(on)h+=`<polyline points="${pts}" fill="none" stroke="#ff7a1a" stroke-width="3.5" stroke-opacity=".85" vector-effect="non-scaling-stroke" pointer-events="none"/>`}}
+ // main dimensions
+ if(U.showDim)for(const id in B){const sb=B[id],o0=offOf(sb.kind=='patch'?sb.host:id),P=k=>sb.cps.find(q=>q.id==k),act=sel&&sel.base==id;let x1=-1e9,y1=-1e9,x0=1e9,y0=1e9;sb.out.forEach(q=>{x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);y0=Math.min(y0,q.y);y1=Math.max(y1,q.y)});
+  const D=[],hz=(a,b,lab,dy)=>{const A=P(a),Bq=P(b);if(A&&Bq)D.push({h:1,a:[A.x,A.y],b:[Bq.x,Bq.y],v:Math.abs(Bq.x-A.x),lab,off:dy})},vt=(a,b,lab,x)=>{const A=P(a),Bq=P(b);if(A&&Bq)D.push({h:0,a:[x,A.y],b:[x,Bq.y],v:Math.abs(Bq.y-A.y),lab})};
+  if(sb.kind=='body'){hz('tipL','tipR','Omuz',y0-3.5);hz('undL','undR','Göğüs',0);hz('hemL','hemR','Etek',y1+3.5);vt('hpsR','hemR','Boy',x1+4)}
+  else if(sb.kind=='sleeve'){hz('undL','undR','Pazı',0);hz('cufL','cufR','Kol ağzı',y1+3.5);vt('cap','cufR','Kol boyu',x1+4);vt('cap','undL','Kol evi',x0-4)}
+  else if(['band','cuff','waist'].includes(sb.kind)){hz('bl','br','Boy',y1+2.8);vt('tl','bl','En',x0-3)}
+  else if(sb.kind=='hood'){vt('tt','nb','Yükseklik',Math.max(x1,0)+4);hz('ft','tb','Derinlik',y0-3)}
+  else if(sb.kind=='patch'){hz('btL','btR','Genişlik',y1+3);vt('tpR','btR','Yükseklik',x1+3)}
+  for(const d of D){const yy=d.h?(d.off||d.a[1]):0,a=d.h?[d.a[0],yy]:d.a,b=d.h?[d.b[0],yy]:d.b,mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,o=add2(o0,shAt(id,(d.a[0]+d.b[0])/2,(d.a[1]+d.b[1])/2)),c=act?'#1f6fff':'#2f5fb8',t=3*px,ax=a[0]+o[0],ay=a[1]+o[1],bx=b[0]+o[0],by=b[1]+o[1];
+   h+=`<path d="M${ax} ${ay}L${bx} ${by}${d.h?`M${ax} ${ay-t}V${ay+t}M${bx} ${by-t}V${by+t}`:`M${ax-t} ${ay}H${ax+t}M${bx-t} ${by}H${bx+t}`}" stroke="${c}" stroke-width="1" vector-effect="non-scaling-stroke" fill="none" pointer-events="none"/><text x="${mx+o[0]}" y="${my+o[1]}" font-size="${10*px}" fill="${c}" text-anchor="middle" dy="${3.5*px}" ${d.h?'':`transform="rotate(-90 ${mx+o[0]} ${my+o[1]})"`} pointer-events="none" style="paint-order:stroke;stroke:#e9eaeb;stroke-width:${4*px}px" font-weight="600">${d.lab} ${f1(d.v)}</text>`}}
+ // cuts
+ for(const ct of S.CUTS)for(const cb of [ct.base,...Object.keys(B).filter(k=>k!=ct.base&&ekey(k)==ct.base)]){const b=B[cb];if(!b)continue;const o=offOf(b.kind=='patch'?b.host:cb),pts=ct.pts.map(p=>(p[0]+o[0]).toFixed(2)+','+(p[1]+o[1]).toFixed(2)).join(' '),cs=sel&&sel.t=='cut'&&sel.id==ct.id;
+  h+=`<polyline points="${pts}" fill="none" stroke="transparent" stroke-width="${10*px}" data-k="cut|${ct.id}"/><polyline points="${pts}" fill="none" stroke="${ct.ok?(ct.biye?ct.bc||'#d23a2a':'#d2462a'):'#888'}" stroke-width="${cs?3:ct.biye?3:1.6}" stroke-dasharray="${ct.sewn===false?'6 4':'none'}" vector-effect="non-scaling-stroke" pointer-events="none"/>`;
+  if(U.tool=='edit'||cs)ct.pts.forEach((p,k)=>h+=`<rect x="${p[0]+o[0]-4*px}" y="${p[1]+o[1]-4*px}" width="${8*px}" height="${8*px}" fill="#d2462a" stroke="#fff" stroke-width="${px}" data-k="cv|${ct.id}|${k}|${cb}"/>`)}
+ // control points
+ const showCP=['edit','add','del','cut','poly'].includes(U.tool)||(sel&&sel.t);
+ if(showCP)for(const id in B){if(!['edit','add','del','cut','poly'].includes(U.tool)&&!(sel&&sel.base==id))continue;const b=B[id],o=offOf(b.kind=='patch'?b.host:id);
+  for(const p of b.cps){const on=U.ms.some(q=>q.b==id&&q.id==p.id),sh=shAt(id,p.x,p.y),x=p.x+o[0]+sh[0],y=p.y+o[1]+sh[1],r=(on?5.5:4)*px,f=on?'#1f6fff':'#fff';
+   h+=`<circle cx="${x}" cy="${y}" r="${10*px}" fill="transparent" data-k="cp|${id}|${p.id}"/>`;h+=p.s?`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="#1b1c1f" stroke-width="${1.2*px}" data-k="cp|${id}|${p.id}"/>`:`<rect x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" fill="${f}" stroke="#1b1c1f" stroke-width="${1.2*px}" data-k="cp|${id}|${p.id}"/>`}}
+ for(const pg of S.POLYS){const o=pg.host&&B[pg.host]?offOf(pg.host):[0,0];if(U.tool=='edit'||(sel&&sel.t=='poly'&&sel.id==pg.id))pg.pts.forEach((p,k)=>h+=`<circle cx="${p[0]+o[0]}" cy="${p[1]+o[1]}" r="${4*px}" fill="#fff" stroke="#7a3cff" stroke-width="${1.4*px}" data-k="pv|${pg.id}|${k}"/>`)}
+ // drawing in progress
+ if(U.draw&&U.draw.pts.length){const P=U.draw.pts.concat(U.draw.hover?[U.draw.hover]:[]);h+=`<polyline points="${P.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${U.draw.kind=='cut'?'#d2462a':'#7a3cff'}" stroke-width="2" stroke-dasharray="5 3" vector-effect="non-scaling-stroke"/>`;
+  U.draw.pts.forEach(p=>h+=`<circle cx="${p[0]}" cy="${p[1]}" r="${3.5*px}" fill="#fff" stroke="#1b1c1f" stroke-width="${px}"/>`)}
+ if(U.snap&&(U.tool=='cut'||U.tool=='poly')){const q=U.snap;h+=q.cp?`<circle cx="${q.x}" cy="${q.y}" r="${8*px}" fill="none" stroke="#ff7a1a" stroke-width="${2.6*px}" pointer-events="none"/>`:`<rect x="${q.x-4*px}" y="${q.y-4*px}" width="${8*px}" height="${8*px}" transform="rotate(45 ${q.x} ${q.y})" fill="#ff7a1a" pointer-events="none"/>`}
+ if(U.box){const[a,c]=U.box;h+=`<rect x="${Math.min(a[0],c[0])}" y="${Math.min(a[1],c[1])}" width="${Math.abs(c[0]-a[0])}" height="${Math.abs(c[1]-a[1])}" fill="#1f6fff" fill-opacity=".08" stroke="#1f6fff" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>`}
+ if(U.tip)h+=`<g transform="translate(${U.tip.x+8*px} ${U.tip.y-10*px})"><rect width="${U.tip.t.length*6.6*px+12*px}" height="${18*px}" rx="${3*px}" fill="#1b1c1f"/><text x="${6*px}" y="${13*px}" font-size="${11.5*px}" fill="#fff">${esc(U.tip.t)}</text></g>`;
+ // rulers
+ const SW=s2.clientWidth,SH=s2.clientHeight,stp=[.5,1,2,5,10,20,50].find(q=>q*z>=7)||100,maj=stp*(stp*z*5>=46?5:10);let rl=`<rect width="${SW}" height="18" fill="#e4e5e7"/><rect width="18" height="${SH}" fill="#e4e5e7"/>`;
+ for(let X=Math.floor(-v.tx/z/stp)*stp;X<=(SW-v.tx)/z;X+=stp){const sx=v.tx+X*z;if(sx<18)continue;const M=Math.abs(X/maj-Math.round(X/maj))<1e-6;rl+=`<line x1="${sx}" y1="${M?6:12}" x2="${sx}" y2="18" stroke="#5b5f66" stroke-width="${M?1:.6}"/>`;if(M)rl+=`<text x="${sx+2}" y="10" font-size="9" fill="#3d4047">${Math.round(X)}</text>`}
+ for(let Y=Math.floor(-v.ty/z/stp)*stp;Y<=(SH-v.ty)/z;Y+=stp){const sy=v.ty+Y*z;if(sy<18)continue;const M=Math.abs(Y/maj-Math.round(Y/maj))<1e-6;rl+=`<line y1="${sy}" x1="${M?6:12}" y2="${sy}" x2="18" stroke="#5b5f66" stroke-width="${M?1:.6}"/>`;if(M)rl+=`<text x="9" y="${sy+2}" font-size="9" fill="#3d4047" transform="rotate(-90 9 ${sy+2})">${Math.round(Y)}</text>`}
+ rl+=`<rect width="18" height="18" fill="#d3d4d7"/><text x="3" y="12" font-size="8" fill="#3d4047">cm</text>`;
+ s2.innerHTML=`<defs>${defs}</defs><g transform="translate(${v.tx} ${v.ty}) scale(${z})"><rect x="-2000" y="-2000" width="4000" height="4000" fill="url(#g10)"/>${h}</g><g pointer-events="none">${rl}</g>`;
+ $('#hint2').textContent=HINT[U.tool]||'';$$('#tools [data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool==U.tool))}
+
+/* ---- 2D interaction ---- */
+let drag=null,space=false;
+const sn=v=>Math.round(v*10)/10;
+function setCP(baseId,id,lx,ly,noSym){const b=MODEL.B[baseId],p=b.cps.find(q=>q.id==id);if(!p)return;const k=ekey(baseId),e=S.E[k]=S.E[k]||{};e.d=e.d||{};
+ const sym=S.P.sym&&b.sym&&!noSym,m=mid(id);let dx=sn(lx-p.gx),dy=sn(ly-p.gy);if(sym&&m==id&&!p.ins)dx=0;e.d[id]=[dx,dy];if(sym&&m!=id&&b.cps.some(q=>q.id==m))e.d[m]=[-dx,dy];U.dirty=true}
+s2.addEventListener('contextmenu',e=>e.preventDefault());
+s2.addEventListener('wheel',e=>{e.preventDefault();const r=s2.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,v=U.v2,f=Math.exp(-e.deltaY*.0015),z=cl(v.z*f,.5,40);v.tx=mx-(mx-v.tx)*z/v.z;v.ty=my-(my-v.ty)*z/v.z;v.z=z;draw2D()},{passive:false});
+s2.addEventListener('pointerdown',e=>{const w=toWorld(e),t=e.target.closest('[data-k]'),k=t?t.dataset.k.split('|'):[];s2.setPointerCapture(e.pointerId);
+ if(e.button==1||e.button==2||U.tool=='pan'||space){drag={pan:1,x:e.clientX,y:e.clientY};return}
+ const B=MODEL.B;
+ if(U.tool=='cut'||U.tool=='poly'){if(!U.draw||U.draw.kind!=U.tool)U.draw={kind:U.tool,pts:[]};const P=U.draw.pts;
+  if(U.tool=='poly'&&P.length>2&&Math.hypot(P[0][0]-w[0],P[0][1]-w[1])<10/U.v2.z){finishDraw();return}
+  if(P.length&&e.detail>1&&Math.hypot(P[P.length-1][0]-w[0],P[P.length-1][1]-w[1])<8/U.v2.z){finishDraw();return}const sp=snapAt(w),q=sp?[sp.x,sp.y]:[sn(w[0]),sn(w[1])];if(P.length&&Math.hypot(P[P.length-1][0]-q[0],P[P.length-1][1]-q[1])<.05)return;
+  P.push(q);if(P.length==1)U.draw.s0=!!sp;if(U.tool=='cut'&&P.length>=2&&sp&&U.draw.s0){finishDraw();return}draw2D();return}
+ if(k[0]=='cp'&&['edit','sel'].includes(U.tool)){save();const key={b:k[1],id:k[2]},has=U.ms.some(q=>q.b==key.b&&q.id==key.id);
+  if(e.shiftKey)U.ms=has?U.ms.filter(q=>!(q.b==key.b&&q.id==key.id)):U.ms.concat([key]);else if(!has)U.ms=[key];selFromMs();if(e.detail>1&&!e.shiftKey)toggleType(k[1],k[2]);
+  drag={mcp:1,w,st:U.ms.map(q=>{const p=cpOf(q);return p?[p.x,p.y]:[0,0]})};renderInfo();draw2D();return}
+ if(k[0]=='sm'){U.sel={t:'seam',g:k[1]};U.ms=[];renderInfo();draw2D();return}
+ if(k[0]=='cp'&&U.tool=='del'){delCP(k[1],k[2]);return}
+ if(k[0]=='cv'){save();U.sel={t:'cut',id:k[1]};drag={cv:1,id:k[1],k:+k[2],cb:k[3]};renderInfo();return}
+ if(k[0]=='pv'){save();U.sel={t:'poly',id:k[1]};drag={pv:1,id:k[1],k:+k[2]};renderInfo();return}
+ if(k[0]=='cut'){U.sel={t:'cut',id:k[1]};renderInfo();draw2D();return}
+ if(k[0]=='pc'){const pc=MODEL.pieces.find(p=>p.id==k[1]);if(!pc)return;
+  if(U.tool=='add'&&B[pc.base]){addCP(pc.base,w,0,pcSh(pc));return}
+  if(U.tool=='edit'){const ed=edgeHit(pc,w,9/U.v2.z);if(ed){if(pc.user){const pg=S.POLYS.find(q=>q.id==pc.id);if(pg){save();const o=pg.host&&B[pg.host]?offOf(pg.host):[0,0];pg.pts.splice(ed.i+1,0,[sn(w[0]-o[0]),sn(w[1]-o[1])]);U.sel={t:'poly',id:pg.id,piece:pg.id};drag={pv:1,id:pg.id,k:ed.i+1};U.dirty=true;renderInfo();return}}
+   else if(B[pc.base]){const sh=pcSh(pc),nid=addCP(pc.base,w,1,sh);if(nid){lightBuild();U.sel={t:'cp',base:pc.base,id:nid};drag={cp:1,base:pc.base,id:nid,sh};renderInfo();draw2D();return}}}}
+  if(U.tool=='edit'){drag={box:1,w0:w,add:e.shiftKey,pc:pc.id};return}
+  U.ms=[];U.sel=pc.user?{t:'poly',id:pc.id,piece:pc.id,base:pc.base}:{t:'piece',piece:pc.id,base:pc.base};
+  if(U.tool=='sel'){save();const lid=pc.kind=='patch'?pc.host:pc.base;drag={mv:1,id:pc.kind=='free'?null:lid,poly:pc.kind=='free'?pc.id:null,w,o:offOf(lid).slice()}}
+  renderInfo();draw2D();renderFab();return}
+ if(U.tool=='edit'){drag={box:1,w0:w,add:e.shiftKey};return}
+ U.sel=null;U.ms=[];renderInfo();draw2D();renderFab()});
+s2.addEventListener('pointermove',e=>{const w=toWorld(e);
+ if(U.tool=='cut'||U.tool=='poly'){U.snap=snapAt(w);const hv=U.snap?[U.snap.x,U.snap.y]:w;if(U.draw&&U.draw.pts.length){U.draw.hover=hv;const l=U.draw.pts[U.draw.pts.length-1];U.tip={x:hv[0],y:hv[1],t:f1(Math.hypot(hv[0]-l[0],hv[1]-l[1]))+' cm'}}else U.tip=null;if(!drag)draw2D()}
+ else if(U.draw){U.draw.hover=w;draw2D()}
+ if(!drag)return;
+ if(drag.pan){U.v2.tx+=e.clientX-drag.x;U.v2.ty+=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;draw2D();return}
+ const B=MODEL.B;
+ if(drag.mcp){const dx=w[0]-drag.w[0],dy=w[1]-drag.w[1];U.ms.forEach((q,i)=>{const pair=U.ms.some(o=>o.b==q.b&&o.id!=q.id&&o.id==mid(q.id));setCP(q.b,q.id,drag.st[i][0]+dx,drag.st[i][1]+dy,pair)});U.tip={x:w[0],y:w[1],t:U.ms.length>1?`Δ ${f1(dx)}, ${f1(dy)} cm · ${U.ms.length} nokta`:`${f1(drag.st[0][0]+dx)}, ${f1(drag.st[0][1]+dy)} cm`};return}
+ if(drag.box){U.box=[drag.w0,w];draw2D();return}
+ if(drag.cp){const b=B[drag.base],o=add2(offOf(b.kind=='patch'?b.host:drag.base),drag.sh||[0,0]);setCP(drag.base,drag.id,w[0]-o[0],w[1]-o[1],e.shiftKey);U.tip={x:w[0],y:w[1],t:`${f1(w[0]-o[0])}, ${f1(w[1]-o[1])} cm`};return}
+ if(drag.cv){const ct=S.CUTS.find(c=>c.id==drag.id),cb=drag.cb&&B[drag.cb]?drag.cb:ct.base,b=B[cb],o=offOf(b.kind=='patch'?b.host:cb);ct.pts[drag.k]=[sn(w[0]-o[0]),sn(w[1]-o[1])];U.dirty=true;return}
+ if(drag.pv){const pg=S.POLYS.find(p=>p.id==drag.id),o=pg.host&&B[pg.host]?offOf(pg.host):[0,0];pg.pts[drag.k]=[sn(w[0]-o[0]),sn(w[1]-o[1])];U.dirty=true;return}
+ if(drag.mv){const dx=w[0]-drag.w[0],dy=w[1]-drag.w[1];if(drag.id){S.OFF[drag.id]=[drag.o[0]+dx,drag.o[1]+dy];if(drag.id=='front'&&!S.OFF.pocket)0}else if(drag.poly){const pg=S.POLYS.find(p=>p.id==drag.poly);if(!drag.orig)drag.orig=pg.pts.map(p=>p.slice());pg.pts=drag.orig.map(p=>[p[0]+dx,p[1]+dy]);U.dirty=true}draw2D()}});
+const up=e=>{if(drag&&(drag.cp||drag.cv||drag.pv||drag.mcp)){U.tip=null;U.dirty=true}
+ if(drag&&drag.box){const b=U.box;U.box=null;if(b&&Math.hypot(b[1][0]-b[0][0],b[1][1]-b[0][1])*U.v2.z>4){const x0=Math.min(b[0][0],b[1][0]),x1=Math.max(b[0][0],b[1][0]),y0=Math.min(b[0][1],b[1][1]),y1=Math.max(b[0][1],b[1][1]),got=[];
+   for(const id in MODEL.B){const bb=MODEL.B[id],o0=offOf(bb.kind=='patch'?bb.host:id);for(const p of bb.cps){const o=add2(o0,shAt(id,p.x,p.y)),x=p.x+o[0],y=p.y+o[1];if(x>=x0&&x<=x1&&y>=y0&&y<=y1)got.push({b:id,id:p.id})}}
+   U.ms=drag.add?U.ms.concat(got.filter(g=>!U.ms.some(q=>q.b==g.b&&q.id==g.id))):got;selFromMs()}
+  else if(drag.pc){const pc=MODEL.pieces.find(p=>p.id==drag.pc);if(pc){U.ms=[];U.sel=pc.user?{t:'poly',id:pc.id,piece:pc.id,base:pc.base}:{t:'piece',piece:pc.id,base:pc.base}}}else if(!drag.add){U.ms=[];U.sel=null}renderInfo();draw2D();renderFab()}
+ drag=null};s2.addEventListener('pointerup',up);s2.addEventListener('pointercancel',up);
+function snapAt(w){if(!MODEL)return null;const B=MODEL.B;let best=null,bd=11/U.v2.z;
+ for(const id in B){const b=B[id],o0=offOf(b.kind=='patch'?b.host:id);for(const p of b.cps){const o=add2(o0,shAt(id,p.x,p.y)),d=Math.hypot(p.x+o[0]-w[0],p.y+o[1]-w[1]);if(d<bd){bd=d;best={x:p.x+o[0],y:p.y+o[1],cp:1}}}}
+ if(best)return best;bd=8/U.v2.z;for(const pc of MODEL.pieces){if(pc.kind=='free')continue;const e=edgeHit(pc,w,bd);if(e){bd=e.d;best={x:e.x,y:e.y,edge:1}}}return best}
+function edgeHit(pc,w,max){const o=pc.kind=='free'?[0,0]:add2(offOf(pc.kind=='patch'?pc.host:pc.base),pcSh(pc)),P=pc.poly;let best=null,bd=max;
+ for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],ax=a.x+o[0],ay=a.y+o[1],bx=b.x+o[0],by=b.y+o[1],l2=(bx-ax)**2+(by-ay)**2||1e-9,t=cl(((w[0]-ax)*(bx-ax)+(w[1]-ay)*(by-ay))/l2,0,1),x=ax+(bx-ax)*t,y=ay+(by-ay)*t,d=Math.hypot(x-w[0],y-w[1]);if(d<bd){bd=d;best={x,y,d,i}}}return best}
+function finishDraw(){const d=U.draw;U.draw=null;if(!d)return;const B=MODEL.B;
+ if(d.kind=='cut'&&d.pts.length>=2){const P=d.pts.slice(),ext=(a,b)=>{const L=Math.hypot(a[0]-b[0],a[1]-b[1])||1;return[a[0]+(a[0]-b[0])/L*2,a[1]+(a[1]-b[1])/L*2]};P[0]=ext(P[0],P[1]);P[P.length-1]=ext(P[P.length-1],P[P.length-2]);
+  save();let made=0;for(const id in B){const o0=offOf(B[id].kind=='patch'?B[id].host:id);let loc=null;for(const pc of MODEL.pieces){if(pc.base!=id)continue;const o=add2(o0,pcSh(pc)),l=P.map(p=>[sn(p[0]-o[0]),sn(p[1]-o[1])]);if(split(pc.poly,l)){loc=l;break}}if(loc){const c={id:'k'+(++S.cnt),base:id,pts:loc,sewn:true,biye:false,bc:'#d23a2a',bw:.8};S.CUTS.push(c);U.sel={t:'cut',id:c.id};made++}}
+  if(!made){hist.pop();flash('Kesim çizgisi bir kalıbın iki kenarını da geçmeli.')}U.dirty=true}
+ if(d.kind=='poly'&&d.pts.length>=3){save();let cx=0,cy=0;d.pts.forEach(p=>{cx+=p[0];cy+=p[1]});cx/=d.pts.length;cy/=d.pts.length;let host=null;
+  for(const pc of MODEL.pieces){if(pc.kind=='free'||pc.kind=='patch')continue;const o=add2(offOf(pc.base),pcSh(pc));if(inside(pc.poly,cx-o[0],cy-o[1])){host=pc.base;U.hsh=pcSh(pc);break}}
+  const o=host?add2(offOf(host),U.hsh||[0,0]):[0,0],pg={id:'y'+(++S.cnt),host,pts:d.pts.map(p=>[sn(p[0]-o[0]),sn(p[1]-o[1])])};S.POLYS.push(pg);U.sel={t:'poly',id:pg.id,piece:pg.id,base:pg.id};U.dirty=true}
+ renderInfo();draw2D()}
+function addCP(baseId,w,quiet,sh){const b=MODEL.B[baseId],o=add2(offOf(b.kind=='patch'?b.host:baseId),sh||[0,0]),x=w[0]-o[0],y=w[1]-o[1],c=b.cps;let best=null;
+ c.forEach((p,i)=>{const pa=edgePath(b,p.id,c[(i+1)%c.length].id);if(!pa)return;const L=plen(pa);let s=0;for(let j=1;j<pa.length;j++){const ax=pa[j-1][0],ay=pa[j-1][1],bx=pa[j][0],by=pa[j][1],l=Math.hypot(bx-ax,by-ay)||1e-9,t=cl(((x-ax)*(bx-ax)+(y-ay)*(by-ay))/(l*l),0,1),d=Math.hypot(ax+(bx-ax)*t-x,ay+(by-ay)*t-y);if(!best||d<best.d)best={d,i,t:(s+t*l)/L};s+=l}});
+ if(!best||best.d>3){if(!quiet)flash('Kalıp kenarına daha yakın tıkla.');return null}save();const k=ekey(baseId),e=S.E[k]=S.E[k]||{};e.ins=e.ins||[];const n=++S.cnt,a=c[best.i],nx=c[(best.i+1)%c.length],sym=S.P.sym&&b.sym,side=x>.3?'R':x<-.3?'L':'';
+ const id='u'+n+(sym?side:'');e.ins.push({id,after:a.id,t:cl(best.t,.02,.98)});if(sym&&side){const ma=mid(nx.id);if(c.some(q=>q.id==ma))e.ins.push({id:mid(id),after:ma,t:cl(1-best.t,.02,.98)})}
+ U.sel={t:'cp',base:baseId,id};U.dirty=true;return id}
+function delCP(baseId,id){if((PROT[baseId]||[]).includes(id)){flash('Bu nokta bir dikişin ucu, silinemez.');return}const b=MODEL.B[baseId];if(b.cps.length<=3)return;save();const k=ekey(baseId),e=S.E[k]=S.E[k]||{};e.del=e.del||[];e.del.push(id);if(S.P.sym&&b.sym&&mid(id)!=id)e.del.push(mid(id));U.sel=null;U.dirty=true;renderInfo()}
+function toggleType(baseId,id){const b=MODEL.B[baseId],p=b.cps.find(q=>q.id==id);if(!p)return;const k=ekey(baseId),e=S.E[k]=S.E[k]||{};e.ty=e.ty||{};e.ty[id]=p.s?0:1;if(S.P.sym&&b.sym)e.ty[mid(id)]=e.ty[id];U.dirty=true}
+let flashT=0;function flash(t){$('#hint2').textContent=t;$('#hint2').style.background='#9a3b16';clearTimeout(flashT);flashT=setTimeout(()=>{$('#hint2').style.background='';draw2D()},2600)}
+$('#tools').addEventListener('click',e=>{const b=e.target.closest('[data-tool]');if(!b)return;const t=b.dataset.tool;if(t=='fit'){fit2D();draw2D();return}setTool(t)});
+function cpOf(q){const b=MODEL.B[q.b];return b&&b.cps.find(p=>p.id==q.id)}
+function selFromMs(){U.sel=U.ms.length==1?{t:'cp',base:U.ms[0].b,id:U.ms[0].id}:U.ms.length?{t:'ms'}:null}
+function moveMs(dx,dy){U.ms.forEach(q=>{const p=cpOf(q);if(!p)return;const pair=U.ms.some(o=>o.b==q.b&&o.id!=q.id&&o.id==mid(q.id));setCP(q.b,q.id,p.x+dx,p.y+dy,pair)})}
+function setTool(t){U.tool=t;U.draw=null;U.snap=null;U.tip=null;draw2D()}
+document.addEventListener('keydown',e=>{if(e.target.matches('input,select'))return;const k=e.key.toLowerCase();
+ if((e.ctrlKey||e.metaKey)&&k=='z'){e.preventDefault();e.shiftKey?redo():undo();return}if((e.ctrlKey||e.metaKey)&&k=='y'){e.preventDefault();redo();return}
+ if(k==' '){space=true;return}if(k=='escape'){U.draw=null;draw2D();return}if(k=='enter'){finishDraw();return}
+ if(k=='delete'||k=='backspace'){delSel();return}
+ if(k.startsWith('arrow')&&U.ms.length){e.preventDefault();save();const st=e.shiftKey?1:.1;moveMs(k=='arrowleft'?-st:k=='arrowright'?st:0,k=='arrowup'?-st:k=='arrowdown'?st:0);return}
+ const map={v:'sel',a:'edit',n:'add',d:'del',k:'cut',p:'poly',h:'pan'};if(map[k])setTool(map[k]);if(k=='f'){fit2D();draw2D()}});
+document.addEventListener('keyup',e=>{if(e.key==' ')space=false});
+function delSel(){const s=U.sel;if(!s)return;if(s.t=='cut'){save();S.CUTS=S.CUTS.filter(c=>c.id!=s.id)}else if(s.t=='poly'){save();S.POLYS=S.POLYS.filter(p=>p.id!=s.id)}else if(s.t=='cp'){delCP(s.base,s.id);return}else if(s.t=='ms'){save();for(const q of U.ms)if(!(PROT[q.b]||[]).includes(q.id)){const e=S.E[ekey(q.b)]=S.E[ekey(q.b)]||{};(e.del=e.del||[]).push(q.id)}U.ms=[]}else return;U.sel=null;U.dirty=true;renderInfo()}
+
+/* ---- info bar ---- */
+function fabSelect(cur){return`<select class="f" data-x="fab">${Object.entries(FABS).map(([k,f])=>`<option value="${k}" ${k==cur?'selected':''}>${esc(f.n)}</option>`).join('')}</select>`}
+function seamCtl(g){const st=seamOf(g),T0=isFree(g)?FTY:STY,E=(MODEL.SG&&MODEL.SG[g]||{edges:[]}).edges,nA=E.find(e=>e.side=='A'),nB=E.find(e=>e.side=='B'),L=T0[st.t].L||[],nm=e=>e?(MODEL.B[e.base]?MODEL.pieces.find(p=>p.base==e.base)&&MODEL.B[e.base].name:'Yama'):'';
+ return`<select class="f" data-x="st">${Object.entries(T0).map(([k,t])=>`<option value="${k}" ${k==st.t?'selected':''}>${t.n}</option>`).join('')}</select><span class="m">Pay</span><input class="f" type="number" step="0.1" min="0" max="6" data-x="ssa" value="${f1(st.sa)}"><span class="m">cm · Adım</span><input class="f" type="number" step="0.5" min="1" max="8" data-x="ssl" value="${st.sl}"><span class="m">mm · İğne ipliği</span><input type="color" data-x="scol" value="${st.col}">${L.some(l=>l.c2)?`<span class="m">Lüper ipliği</span><input type="color" data-x="scol2" value="${st.col2}">`:''}<span class="m">Büzgü</span><input class="f" type="number" step="5" min="40" max="100" data-x="sg" value="${st.g}"><span class="m">%</span>${nB&&L.some(l=>!l.z&&!l.b)?`<span class="m">Çıma tarafı</span><select class="f" data-x="sside"><option value="A" ${st.side=='A'?'selected':''}>${g.startsWith('cut:')?'Üst/sol parça':esc(nm(nA))}</option><option value="B" ${st.side=='B'?'selected':''}>${g.startsWith('cut:')?'Alt/sağ parça':esc(nm(nB))}</option></select>`:''}`}
+function renderInfo(){if(U.sel&&U.sel.t=='seam'&&MODEL&&MODEL.SG&&!MODEL.SG[U.sel.g])U.sel=null;const s=U.sel,el=$('#info');if(!MODEL){el.innerHTML='';return}const B=MODEL.B;let h='';
+ if(!s)h=`<span class="nm">Kalıp masası</span><span class="m">${MODEL.pieces.length} parça</span><label class="chk"><input type="checkbox" data-x="sym" ${S.P.sym?'checked':''}> Simetrik düzenle</label><label class="chk"><input type="checkbox" data-x="sa" ${U.showSA?'checked':''}> Dikiş payı</label><label class="chk"><input type="checkbox" data-x="dim" ${U.showDim?'checked':''}> Ölçüler (cm)</label><span class="m">Seç aracında dikişe tıkla: dikiş ayarları</span>`;
+ else if(s.t=='piece'){const pc=MODEL.pieces.find(p=>p.id==s.piece);if(!pc){U.sel=null;return renderInfo()}const[ft,col]=fabOf(pc);let A=0;const P=pc.poly;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];A+=a.x*b.y-b.x*a.y}
+  h=`<span class="nm">${esc(pc.name)}</span>${fabSelect(ft)}<input type="color" data-x="col" value="${col}"><span class="m">Alan ${Math.round(Math.abs(A)/2)} cm²</span>${B[pc.base]&&B[pc.base].sym?`<label class="chk"><input type="checkbox" data-x="sym" ${S.P.sym?'checked':''}> Simetrik</label>`:''}${S.E[ekey(pc.base)]?'<button class="b" data-x="clr">Nokta düzenlemelerini sil</button>':''}`}
+ else if(s.t=='cp'){const b=B[s.base],p=b&&b.cps.find(q=>q.id==s.id);if(!p){U.sel=null;return renderInfo()}
+  h=`<span class="nm">${esc(b.name)} · nokta</span><span class="m">X</span><input class="f" type="number" step="0.1" data-x="px" value="${f1(p.x)}"><span class="m">Y</span><input class="f" type="number" step="0.1" data-x="py" value="${f1(p.y)}"><button class="b" data-x="ty">${p.s?'Eğri → köşe':'Köşe → eğri'}</button>${(PROT[s.base]||[]).includes(p.id)?'<span class="m">Dikiş ucu</span>':'<button class="b" data-x="delcp">Noktayı sil</button>'}`}
+ else if(s.t=='ms'){h=`<span class="nm">${U.ms.length} nokta seçili</span><span class="m">Taşı X</span><input class="f" type="number" step="0.1" data-x="mdx" value="0"><span class="m">Y</span><input class="f" type="number" step="0.1" data-x="mdy" value="0"><button class="b" data-x="mapply">Uygula</button><button class="b" data-x="mcurve">Eğri yap</button><button class="b" data-x="mcorner">Köşe yap</button><button class="b" data-x="del">Sil</button><span class="m">Ok tuşları: 1 mm, Shift: 1 cm</span>`}
+ else if(s.t=='seam'){h=`<span class="nm">${esc(seamName(s.g))}</span>${seamCtl(s.g)}`}
+ else if(s.t=='cut'){const c=S.CUTS.find(q=>q.id==s.id);if(!c){U.sel=null;return renderInfo()}const cs=seamOf('cut:'+c.id);
+  h=`<span class="nm">Kesim · ${esc(NAMES[c.base]||'')}</span>${c.ok?'':'<span class="m" style="color:var(--warn)">Kalıbı ikiye ayırmıyor</span>'}${seamCtl('cut:'+c.id)}<label class="chk"><input type="checkbox" data-x="biye" ${c.biye?'checked':''}> Biye</label><input type="color" data-x="bc" value="${c.bc||'#d23a2a'}"><span class="m">Eni</span><input class="f" type="number" step="0.05" min="0.1" max="5" data-x="bw" value="${c.bw||.8}"><button class="b" data-x="del">Sil</button>`}
+ else if(s.t=='poly'){const pg=S.POLYS.find(q=>q.id==s.id);if(!pg){U.sel=null;return renderInfo()}const pc=MODEL.pieces.find(p=>p.id==pg.id),[ft,col]=pc?fabOf(pc):S.P.fab;
+  h=`<span class="nm">${pg.host?'Yama · '+esc(NAMES[pg.host]||''):'Serbest parça'}</span>${fabSelect(ft)}<input type="color" data-x="col" value="${col}"><button class="b" data-x="del">Sil</button>`}
+ el.innerHTML=h}
+$('#info').addEventListener('input',e=>{const x=e.target.dataset.x,s=U.sel;if(!x)return;const v=e.target.type=='checkbox'?e.target.checked:e.target.value;
+ if(x=='sym'){S.P.sym=v;return}
+ if(x=='sa'){U.showSA=v;U.dirty=true;return}if(x=='dim'){U.showDim=v;draw2D();return}
+ if(s&&(s.t=='seam'||s.t=='cut')&&['st','ssa','ssl','scol','scol2','sg','sside'].includes(x)){const g=s.t=='seam'?s.g:'cut:'+s.id,u=S.SEAM[g]=S.SEAM[g]||{};if(x=='st'){u.t=v;delete u.sa;delete u.sl;U.dirty=true;setTimeout(renderInfo,0);return}if(x=='ssa')u.sa=cl(parseFloat(v)||0,0,6);if(x=='ssl')u.sl=cl(parseFloat(v)||3,1,8);if(x=='scol')u.col=v;if(x=='scol2')u.col2=v;if(x=='sg')u.g=cl(parseFloat(v)||100,40,100);if(x=='sside')u.side=v;U.dirty=true;return}
+ if(x=='cst'){const g='cut:'+s.id,u=S.SEAM[g]=S.SEAM[g]||{};u.t=v;delete u.sa;delete u.sl;U.dirty=true;return}
+ if(x=='fab'||x=='col'){const id=s.piece||s.id,pc=MODEL.pieces.find(p=>p.id==id),cur=pc?fabOf(pc):S.P.fab;if(x=='fab')S.FAB[id]=[v,FABS[v].c];else S.FAB[id]=[cur[0],v];U.dirty=true;if(x=='fab')renderInfo();renderFab();return}
+ if(x=='px'||x=='py'){const b=MODEL.B[s.base],p=b.cps.find(q=>q.id==s.id),n=parseFloat(v);if(isNaN(n))return;setCP(s.base,s.id,x=='px'?n:p.x,x=='py'?n:p.y);return}
+ const c=S.CUTS.find(q=>q.id==s.id);if(c){if(x=='sewn')c.sewn=v;if(x=='biye')c.biye=v;if(x=='bc')c.bc=v;if(x=='bw')c.bw=cl(parseFloat(v)||.8,.1,5);U.dirty=true}});
+$('#info').addEventListener('focusin',e=>{if(e.target.dataset.x)save()});
+$('#info').addEventListener('click',e=>{const x=e.target.dataset.x,s=U.sel;if(!x)return;if(x=='cseam'){U.sel={t:'seam',g:'cut:'+s.id};renderInfo();draw2D();return}if(x=='mapply'){save();moveMs(parseFloat($('[data-x=mdx]').value)||0,parseFloat($('[data-x=mdy]').value)||0);return}if(x=='mcurve'||x=='mcorner'){save();for(const q of U.ms){const e2=S.E[ekey(q.b)]=S.E[ekey(q.b)]||{};(e2.ty=e2.ty||{})[q.id]=x=='mcurve'?1:0}U.dirty=true;return}if(x=='del')delSel();if(x=='delcp')delCP(s.base,s.id);if(x=='ty'){save();toggleType(s.base,s.id);setTimeout(renderInfo,30)}if(x=='clr'){save();delete S.E[ekey(s.base)];U.dirty=true}});
+
+/* ---- fabric panel ---- */
+function targets(){if($('#fAll').checked||!U.sel)return MODEL.pieces.map(p=>p.id);const id=U.sel.piece||U.sel.id;return id&&MODEL.pieces.some(p=>p.id==id)?[id]:MODEL.pieces.map(p=>p.id)}
+function renderFab(){if(!MODEL)return;const t=targets(),pc=MODEL.pieces.find(p=>p.id==t[0]),[ft,col]=pc?fabOf(pc):S.P.fab;
+ $('#fTarget').textContent=t.length==1&&pc?'Hedef: '+pc.name:'Hedef: tüm kalıplar';$('#fColor').value=col;
+ $('#fl').innerHTML=Object.entries(FABS).map(([k,f])=>`<button class="sw" data-f="${k}" aria-pressed="${k==ft}"><i style="background-image:url(${swatchURL(k,f.c,92)})"></i><span>${esc(f.n)}</span></button>`).join('')}
+$('#fl').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;save();const k=b.dataset.f;for(const id of targets()){const pc=MODEL.pieces.find(p=>p.id==id);const keepCol=k=='rib'&&pc&&fabOf(pc)[1];S.FAB[id]=[k,keepCol||FABS[k].c]}if($('#fAll').checked||!U.sel){S.P.fab=[k,FABS[k].c]}U.dirty=true;renderFab();renderInfo()});
+$('#fColor').addEventListener('input',e=>{for(const id of targets()){const pc=MODEL.pieces.find(p=>p.id==id);S.FAB[id]=[fabOf(pc)[0],e.target.value]}if($('#fAll').checked||!U.sel)S.P.fab=[S.P.fab[0],e.target.value];U.dirty=true});
+$('#fColor').addEventListener('focus',save);
+
+/* ================= drafter panel ================= */
+const EYE='<svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>';
+const SEC=[
+ ['front','Ön beden',[['L','Boy (omuz-yaka noktasından)',30,110],['nw','Yaka genişliği',8,34],['nd','Yaka düşüklüğü',.5,30],['sw','Omuz genişliği',28,80],['sd','Omuz düşüklüğü',0,10],['cw','Göğüs genişliği (koltuk altı)',30,90],['ad','Kol oyuntusu derinliği',14,40],['hw','Etek genişliği',30,90]]],
+ ['back','Arka beden',[['L','Boy',30,110],['nw','Yaka genişliği',8,34],['nd','Yaka düşüklüğü',.5,12],['sw','Omuz genişliği',28,80],['sd','Omuz düşüklüğü',0,10],['cw','Göğüs genişliği (koltuk altı)',30,90],['ad','Kol oyuntusu derinliği',14,40],['hw','Etek genişliği',30,90]]],
+ ['sleeve','Kol',[['L','Kol boyu (kol başından)',8,80],['ch','Kol evi yüksekliği',2,22],['bw','Pazı genişliği',20,70],['ow','Kol ağzı genişliği',14,60]]],
+ ['band','Yaka ribanası',[['h','Yükseklik',.8,8],['r','Boy oranı %',60,110]]],
+ ['cuff','Manşet',[['h','Yükseklik',2,16],['r','Boy oranı %',60,110]]],
+ ['waist','Etek ribanası',[['h','Yükseklik',2,16],['r','Boy oranı %',60,110]]],
+ ['hood','Kapüşon',[['H','Yükseklik',25,50],['D','Derinlik',18,36]]],
+ ['pocket','Kanguru cep',[['w','Genişlik',20,50],['h','Yükseklik',12,32],['y','Etekten yukarı',0,20]]]];
+const CHEV='<svg class="chev" viewBox="0 0 24 24" width="14" height="14"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+function renderDrafter(){const P=S.P,fd=id=>U.fold[id]?'fold':'';let h=`
+ <div class="sec ${fd('pat')}" data-sec="pat"><div class="sh" data-fold="pat">${CHEV}<span class="t">Kalıp</span></div><div class="rows">
+ <div class="row"><label class="nl">Kalıp tipi</label><select class="f" data-g="type"><option value="tee">Tişört</option><option value="sweat">Sweatshirt</option><option value="hoodie">Hoodie</option></select></div>
+ <div class="row"><label class="nl">Kol tipi</label><select class="f" disabled><option>Takma kol (set-in)</option></select></div>
+ <div class="row"><label class="nl">Yaka şekli</label><select class="f" data-g="neck"><option value="crew">Bisiklet yaka</option><option value="v">V yaka</option></select></div>
+ <div class="row"><label class="nl">Kalıp bedeni</label><select class="f" data-g="size">${SIZES.map((s,i)=>`<option value="${i}">${s}</option>`).join('')}</select></div>
+ <div class="row"><label class="nl">Simülasyon kalitesi</label><select class="f" data-g="q"><option value="3">Hızlı (3 cm)</option><option value="2">Normal (2 cm)</option><option value="1.5">İnce (1,5 cm)</option><option value="1.2">Çok ince (1,2 cm)</option></select></div></div></div>
+ <div class="sec ${fd('man')}" data-sec="man"><div class="sh" data-fold="man">${CHEV}<span class="t">Manken</span></div><div class="rows">
+ <div class="row"><label class="nl">Cinsiyet</label><select class="f" data-g="sex"><option value="f">Kadın</option><option value="m">Erkek</option></select></div>
+ <div class="row"><label data-scrub="man.h">Boy (cm)</label><input class="f" type="number" step="1" min="140" max="205" data-p="man.h"></div>
+ <div class="row"><label data-scrub="man.w">Kilo (kg)</label><input class="f" type="number" step="1" min="40" max="150" data-p="man.w"></div>
+ <div class="row"><label class="nl">Görünüm</label><select class="f" data-g="skin"><option value="siyah">Siyah parlak manken</option><option value="manken">Beyaz mat manken</option><option value="gri">Gri manken</option><option value="ten">Açık ten</option><option value="esmer">Esmer ten</option></select></div>
+ <div class="row"><label class="nl">Kol açısı (°)</label><input class="f" type="number" data-g="arm" min="20" max="70" step="1"></div></div><div class="ro" id="ro-man"></div></div>
+ <div class="sec ${fd('seam')}" data-sec="seam"><div class="sh" data-fold="seam">${CHEV}<span class="t">Dikişler</span></div><div class="rows"><div id="seamList"></div><div class="ro" style="border:0">Ada tıkla: 2D'de seçilir, pay, adım, iplik rengi ve büzgü oradan ayarlanır.</div></div></div>`;
+ for(const[id,name,F]of SEC){const sw=['band','cuff','waist','hood','pocket'].includes(id),on=!sw||P[id].on;
+  h+=`<div class="sec ${on?'':'off'} ${fd(id)}" data-sec="${id}"><div class="sh" data-fold="${id}">${CHEV}${sw?`<button class="eye" data-eye="${id}" aria-pressed="${!!on}" aria-label="${name} aç/kapat">${EYE}</button>`:''}<span class="t">${name}</span>${id=='back'?`<label class="chk"><input type="checkbox" data-link="1" ${P.back.link?'checked':''}> Önle eşle</label>`:''}${id=='sleeve'?`<label class="chk"><input type="checkbox" data-pair="sleeve" ${P.sleeve.pair?'checked':''}> Sağ = sol</label>`:''}</div><div class="rows">`;
+  for(const[k,l,mn,mx]of F){const dis=id=='back'&&P.back.link&&k!='nd';h+=`<div class="row"><label data-scrub="${id}.${k}">${l}</label><input class="f" type="number" step="0.1" min="${mn}" max="${mx}" data-p="${id}.${k}" ${dis?'disabled':''}></div>`}
+  h+=`</div><div class="ro" id="ro-${id}" ${['sleeve','band','front'].includes(id)?'':'hidden'}></div></div>`}
+ $('#dr').innerHTML=h;SLSIG='';renderSeamList();syncDrafter();refreshReadouts()}
+let SLSIG='';
+function renderSeamList(){const el=$('#seamList');if(!el||!MODEL||!MODEL.SG)return;const ks=Object.keys(MODEL.SG),sig=ks.map(g=>g+seamOf(g).t).join('|');if(sig==SLSIG)return;SLSIG=sig;
+ el.innerHTML=ks.map(g=>{const st=seamOf(g),T0=isFree(g)?FTY:STY;return`<div class="sl"><button data-pick="${g}">${esc(seamName(g))}</button><select class="f" data-seam="${g}">${Object.entries(T0).map(([k,t])=>`<option value="${k}" ${k==st.t?'selected':''}>${t.n}</option>`).join('')}</select></div>`}).join('')}
+function syncDrafter(){const P=S.P;$$('[data-p]').forEach(i=>{if(document.activeElement==i)return;const[s,k]=i.dataset.p.split('.');const src=s=='back'&&P.back.link&&k!='nd'?P.front:P[s];i.value=f1(src[k])});
+ const g=(k,v)=>{const el=$(`[data-g="${k}"]`);if(el&&document.activeElement!=el)el.value=v};g('type',P.type);g('neck',P.neck);g('size',P.size);g('arm',P.arm);g('q',P.q);g('sex',P.man.sex);g('skin',P.man.skin||'siyah')}
+function refreshReadouts(){const rm=$('#ro-man');if(rm&&AV)rm.innerHTML=`Göğüs <b>${Math.round(AV.chest)}</b> · bel <b>${Math.round(AV.waist)}</b> · kalça <b>${Math.round(AV.hip)}</b> cm`;if(!MODEL||!AV)return;const B=MODEL.B,D=MODEL.D;
+ const ah=elen(B.front,'tipR','undR')+elen(B.back,'tipL','undL'),cap=elen(B.sleeveL,'cap','undR')+elen(B.sleeveL,'cap','undL'),df=cap-ah;
+ const r=$('#ro-sleeve');if(r)r.innerHTML=`Kol oyuntusu (ön+arka) <b>${f1(ah)}</b> · kol evi <b>${f1(cap)}</b> · fark <b class="${df<-.5||df>3.5?'w':'g'}">${df>=0?'+':''}${f1(df)} cm</b>${df>3.5?' büzgü olur':df<-.5?' kol gerilir':''}`;
+ const rb=$('#ro-band');if(rb)rb.innerHTML=`Yaka çevresi <b>${f1(D.fN+D.bN)}</b> cm → ribana boyu <b>${D.Lb?f1(D.Lb):'—'}</b> cm`;
+ const rf=$('#ro-front');if(rf)rf.innerHTML=`Göğüs çevresi <b>${f1(S.P.front.cw+effBack().cw)}</b> cm · manken <b>${Math.round(AV.chest)}</b> · bolluk <b class="${S.P.front.cw+effBack().cw-AV.chest<4?'w':'g'}">${f1(S.P.front.cw+effBack().cw-AV.chest)}</b>`}
+$('#dr').addEventListener('focusin',e=>{if(e.target.matches('[data-p],[data-g]'))save()});
+$('#dr').addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.p){const[s,k]=t.dataset.p.split('.'),v=parseFloat(t.value);if(isNaN(v))return;S.P[s][k]=v;U.dirty=true;return}
+ const g=t.dataset.g;if(g=='arm'){S.P.arm=cl(+t.value||42,20,70);U.dirty=true;U.av=1}if(g=='q'){S.P.q=+t.value;U.dirty=true}if(g=='regrade')U.regrade=t.checked});
+$('#dr').addEventListener('change',e=>{const t=e.target,g=t.dataset.g,P=S.P;
+ if(t.dataset.seam){save();const u=S.SEAM[t.dataset.seam]=S.SEAM[t.dataset.seam]||{};u.t=t.value;delete u.sa;delete u.sl;U.dirty=true;return}
+ if(g=='skin'){P.man.skin=t.value;U.dirty=true;return}
+ if(g=='type'){const n=makeP(t.value,P.size);n.arm=P.arm;n.q=P.q;n.man=P.man;S.P=n;S.FAB={};S.E={};S.CUTS=[];S.POLYS=[];S.OFF={};U.sel=null;U.dirty=true;U.fit=true;renderDrafter();renderFab()}
+ if(g=='neck'){P.neck=t.value;U.dirty=true}
+ if(g=='size'){const n=+t.value;gradeP(P,n-P.size);P.size=n;U.dirty=true;syncDrafter()}
+ if(g=='sex'){const m=P.man;m.sex=t.value;Object.assign(m,t.value=='f'?{h:166,w:58}:{h:178,w:75});U.dirty=true;syncDrafter()}
+ if(t.dataset.link){save();P.back.link=t.checked;if(!t.checked)Object.assign(P.back,{...P.front,nd:P.back.nd,link:false});U.dirty=true;renderDrafter()}
+ if(t.dataset.pair){save();P.sleeve.pair=t.checked;if(t.checked)delete S.E.sleeveR;else if(S.E.sleeveL)S.E.sleeveR=JSON.parse(JSON.stringify(S.E.sleeveL));U.dirty=true}});
+$('#dr').addEventListener('click',e=>{const pk=e.target.closest('[data-pick]');if(pk){U.sel={t:'seam',g:pk.dataset.pick};U.ms=[];setTool('sel');renderInfo();return}const b=e.target.closest('[data-eye]');if(!b){const f=e.target.closest('[data-fold]');if(f&&!e.target.closest('.chk')){const id=f.dataset.fold;U.fold[id]=!U.fold[id];f.parentElement.classList.toggle('fold',!!U.fold[id])}return}save();const id=b.dataset.eye;S.P[id].on=S.P[id].on?0:1;if(id=='hood'&&S.P.hood.on)S.P.band.on=0;U.dirty=true;U.fit=true;renderDrafter()});
+// scrub labels
+$('#dr').addEventListener('pointerdown',e=>{const l=e.target.closest('[data-scrub]');if(!l)return;const[s,k]=l.dataset.scrub.split('.');if(s=='back'&&S.P.back.link&&k!='nd')return;save();const x0=e.clientX,v0=S.P[s][k],inp=$(`[data-p="${l.dataset.scrub}"]`);l.setPointerCapture(e.pointerId);
+ const mv=ev=>{const v=+(v0+(ev.clientX-x0)*.1).toFixed(1);S.P[s][k]=cl(v,+inp.min,+inp.max);inp.value=f1(S.P[s][k]);U.dirty=true};const end=()=>{l.removeEventListener('pointermove',mv);l.removeEventListener('pointerup',end)};l.addEventListener('pointermove',mv);l.addEventListener('pointerup',end)});
+
+/* ================= top bar, 3D controls ================= */
+$('#undo').onclick=undo;$('#redo').onclick=redo;
+$('#reset').onclick=()=>{save();S.E={};S.CUTS=[];S.POLYS=[];S.OFF={};U.sel=null;U.dirty=true;U.fit=true;renderInfo()};
+$('#v3').addEventListener('click',e=>{const v=e.target.dataset.v;if(v!=null){Object.assign(R3.view,{yaw:[0,.65,PI/2,PI][v],pitch:.08,tx:0});R3.need=1}});
+$('#seamTg').onclick=e=>{R3.seams=!R3.seams;e.target.setAttribute('aria-pressed',R3.seams);sync3D()};
+$('#avTg').onclick=e=>{R3.aG.visible=!R3.aG.visible;e.target.setAttribute('aria-pressed',R3.aG.visible);R3.need=1};
+let paused=false;$('#simTg').onclick=()=>{paused=!paused;$('#simTg').textContent=paused?'Devam':'Duraklat';if(SIM)SIM.active=!paused};
+$('#redress').onclick=()=>{const o=SIM;SIM=null;U.dirty=true;if(o)o.active=false};
+const PH=()=>innerWidth<900;
+function applyWins(){if(PH()){const vis=Object.keys(U.win).filter(k=>U.win[k]);if(vis.length!=1){const keep=U.last||'w3';for(const k in U.win)U.win[k]=k==keep?1:0}}
+ for(const k in U.win){$('#'+k).hidden=!U.win[k];$(`[data-win="${k}"]`).setAttribute('aria-pressed',!!U.win[k])}$('#split').hidden=!(U.win.w2&&U.win.w3);
+ requestAnimationFrame(()=>{fit2D();draw2D();if(R3)R3.need=1})}
+$('#wins').addEventListener('click',e=>{const b=e.target.closest('[data-win]');if(!b)return;const k=b.dataset.win;U.last=k;if(PH()){for(const q in U.win)U.win[q]=q==k?1:0}else{U.win[k]=U.win[k]?0:1;if(!Object.values(U.win).some(Boolean))U.win[k]=1}applyWins()});
+addEventListener('resize',()=>{if(PH()&&Object.values(U.win).filter(Boolean).length!=1)applyWins()});
+$('#split').addEventListener('pointerdown',e=>{const sp=$('#split');sp.setPointerCapture(e.pointerId);const a=$('#w2').getBoundingClientRect(),b=$('#w3').getBoundingClientRect(),L=a.left,W=b.right-a.left;
+ const mv=ev=>{const r=cl((ev.clientX-L)/W,.15,.85);$('#w2').style.flex=r+' 1 0';$('#w3').style.flex=(1-r)+' 1 0'};const up=()=>{sp.removeEventListener('pointermove',mv);sp.removeEventListener('pointerup',up);draw2D()};sp.addEventListener('pointermove',mv);sp.addEventListener('pointerup',up)});
+
+/* ================= main loop ================= */
+let lastAv='';
+function frame(){
+ const now=performance.now();
+ if(U.dirty){U.dirty=false;try{lightBuild();layout();if(U.fit){fit2D();U.fit=false}draw2D();if(!document.activeElement||!document.activeElement.matches('#info input,#info select'))renderInfo();syncDrafter();U.heavy=1}catch(err){console.error(err)}}
+ if(U.heavy&&now-(U.lastH||0)>(drag?200:50)){U.heavy=0;try{if(ensureAvatar()&&R3)buildAvatar();rebuild();if(!U.fab0){U.fab0=1;renderFab()}if(SIM&&!paused){SIM.active=true;SIM.still=0}}catch(err){console.error(err)}U.lastH=performance.now()}
+ if(R3&&SIM&&SIM.active&&!paused){let mv=0;for(let i=0;i<2;i++)mv=Math.max(mv,step(1/120,10));updateKin();sync3D();SIM.still=mv<.004?SIM.still+1:0;if(SIM.still>90)SIM.active=false}
+  const st=$('#stxt');if(st){const on=SIM&&SIM.active&&!paused;st.textContent=paused?'Simülasyon duraklatıldı':on?'Simülasyon çalışıyor':'Kumaş oturdu';$('#sdot').style.background=on?'#ffc861':paused?'#959aa4':'#62d39b'}
+ if(R3&&R3.need)render3D();requestAnimationFrame(frame)}
+function start(d){if(d&&d.P&&d.P.front){S=d;if(!S.P.man)S.P.man={sex:'m',h:178,w:75};if(!S.SEAM)S.SEAM={}}applyWins();renderDrafter();try{init3D()}catch(e){console.error(e);$('#load3').textContent='3D başlatılamadı.'}
+ new ResizeObserver(()=>{if(!U.fitted&&s2.clientWidth){fit2D();U.fitted=1}draw2D()}).observe(s2);renderFab();requestAnimationFrame(frame)}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
