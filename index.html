@@ -615,7 +615,8 @@ function draw2D(){if(!MODEL)return;const v=U.v2,z=v.z,px=1/z,B=MODEL.B,sel=U.sel
   for(const d of D){const yy=d.h?(d.off||d.a[1]):0,a=d.h?[d.a[0],yy]:d.a,b=d.h?[d.b[0],yy]:d.b,mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,o=add2(o0,shAt(id,(d.a[0]+d.b[0])/2,(d.a[1]+d.b[1])/2)),c=act?'#1f6fff':'#2f5fb8',t=3*px,ax=a[0]+o[0],ay=a[1]+o[1],bx=b[0]+o[0],by=b[1]+o[1];
    h+=`<path d="M${ax} ${ay}L${bx} ${by}${d.h?`M${ax} ${ay-t}V${ay+t}M${bx} ${by-t}V${by+t}`:`M${ax-t} ${ay}H${ax+t}M${bx-t} ${by}H${bx+t}`}" stroke="${c}" stroke-width="1" vector-effect="non-scaling-stroke" fill="none" pointer-events="none"/><text x="${mx+o[0]}" y="${my+o[1]}" font-size="${10*px}" fill="${c}" text-anchor="middle" dy="${3.5*px}" ${d.h?'':`transform="rotate(-90 ${mx+o[0]} ${my+o[1]})"`} pointer-events="none" style="paint-order:stroke;stroke:#e9eaeb;stroke-width:${4*px}px" font-weight="600">${d.lab} ${f1(d.v)}</text>`}}
  // cuts
- for(const ct of S.CUTS)for(const cb of [ct.base,...Object.keys(B).filter(k=>k!=ct.base&&ekey(k)==ct.base)]){const b=B[cb];if(!b)continue;if(ct.ok&&!(sel&&sel.t=='cut'&&sel.id==ct.id))continue;const o=offOf(b.kind=='patch'?b.host:cb),pts=ct.pts.map(p=>(p[0]+o[0]).toFixed(2)+','+(p[1]+o[1]).toFixed(2)).join(' '),cs=sel&&sel.t=='cut'&&sel.id==ct.id;
+ if(U.showCut&&!(sel&&sel.t=='cut'&&sel.id==U.showCut))U.showCut=null;
+ for(const ct of S.CUTS)for(const cb of [ct.base,...Object.keys(B).filter(k=>k!=ct.base&&ekey(k)==ct.base)]){const b=B[cb];if(!b)continue;if(ct.ok&&U.showCut!=ct.id)continue;const o=offOf(b.kind=='patch'?b.host:cb),pts=ct.pts.map(p=>(p[0]+o[0]).toFixed(2)+','+(p[1]+o[1]).toFixed(2)).join(' '),cs=sel&&sel.t=='cut'&&sel.id==ct.id;
   h+=`<polyline points="${pts}" fill="none" stroke="transparent" stroke-width="${10*px}" data-k="cut|${ct.id}"/><polyline points="${pts}" fill="none" stroke="${ct.ok?(ct.biye?ct.bc||'#d23a2a':'#d2462a'):'#888'}" stroke-width="${cs?3:ct.biye?3:1.6}" stroke-dasharray="${ct.sewn===false?'6 4':'none'}" vector-effect="non-scaling-stroke" pointer-events="none"/>`;
   if(U.tool=='edit'||cs)ct.pts.forEach((p,k)=>h+=`<rect x="${p[0]+o[0]-4*px}" y="${p[1]+o[1]-4*px}" width="${8*px}" height="${8*px}" fill="#d2462a" stroke="#fff" stroke-width="${px}" data-k="cv|${ct.id}|${k}|${cb}"/>`)}
  // control points
@@ -696,7 +697,7 @@ function edgeHit(pc,w,max){const o=pc.kind=='free'?[0,0]:add2(offOf(pc.kind=='pa
  for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],ax=a.x+o[0],ay=a.y+o[1],bx=b.x+o[0],by=b.y+o[1],l2=(bx-ax)**2+(by-ay)**2||1e-9,t=cl(((w[0]-ax)*(bx-ax)+(w[1]-ay)*(by-ay))/l2,0,1),x=ax+(bx-ax)*t,y=ay+(by-ay)*t,d=Math.hypot(x-w[0],y-w[1]);if(d<bd){bd=d;best={x,y,d,i}}}return best}
 function finishDraw(){const d=U.draw;U.draw=null;if(!d)return;const B=MODEL.B;
  if(d.kind=='cut'&&d.pts.length>=2){const P=d.pts.slice(),ext=(a,b)=>{const L=Math.hypot(a[0]-b[0],a[1]-b[1])||1;return[a[0]+(a[0]-b[0])/L*2,a[1]+(a[1]-b[1])/L*2]};P[0]=ext(P[0],P[1]);P[P.length-1]=ext(P[P.length-1],P[P.length-2]);
-  save();let made=0;for(const id in B){const o0=offOf(B[id].kind=='patch'?B[id].host:id);let loc=null;for(const pc of MODEL.pieces){if(pc.base!=id)continue;const o=add2(o0,pcSh(pc)),l=P.map(p=>[sn(p[0]-o[0]),sn(p[1]-o[1])]);if(split(pc.poly,l)){loc=l;break}}if(loc){const c={id:'k'+(++S.cnt),base:id,pts:loc,sewn:true,biye:false,bc:'#d23a2a',bw:.8};S.CUTS.push(c);U.sel={t:'cut',id:c.id};made++}}
+  save();let made=0;for(const id in B){const o0=offOf(B[id].kind=='patch'?B[id].host:id);let loc=null;for(const pc of MODEL.pieces){if(pc.base!=id)continue;const o=add2(o0,pcSh(pc)),l=P.map(p=>[sn(p[0]-o[0]),sn(p[1]-o[1])]);if(split(pc.poly,l)){loc=l;break}}if(loc){const c={id:'k'+(++S.cnt),base:id,pts:loc,sewn:true,biye:false,bc:'#d23a2a',bw:.8};S.CUTS.push(c);U.sel=null;made++}}
   if(!made){hist.pop();flash('Kesim çizgisi bir kalıbın iki kenarını da geçmeli.')}U.dirty=true}
  if(d.kind=='poly'&&d.pts.length>=3){save();let cx=0,cy=0;d.pts.forEach(p=>{cx+=p[0];cy+=p[1]});cx/=d.pts.length;cy/=d.pts.length;let host=null;
   for(const pc of MODEL.pieces){if(pc.kind=='free'||pc.kind=='patch')continue;const o=add2(offOf(pc.base),pcSh(pc));if(inside(pc.poly,cx-o[0],cy-o[1])){host=pc.base;U.hsh=pcSh(pc);break}}
@@ -737,7 +738,7 @@ function openCM(k,w,e){closeCM();if(!MODEL)return;let pc=null;
   if(cuts.length>1)items.push(['Tüm kesimleri kaldır (ilk haline getir)',()=>removeCuts(cuts.map(c=>c.id))]);
   items.push('-');
   items.push([last.sewn===false?'Parçaları dikişle birleştir':'Parçaları ayrık bırak (dikişsiz)',()=>{save();last.sewn=last.sewn===false;U.dirty=true;renderInfo();draw2D()}]);
-  items.push(['Kesim çizgisini göster / düzenle',()=>{U.sel={t:'cut',id:last.id};U.ms=[];renderInfo();draw2D()}])}
+  items.push(['Kesim çizgisini göster / düzenle',()=>{U.sel={t:'cut',id:last.id};U.showCut=last.id;U.ms=[];renderInfo();draw2D()}])}
  if(pc.user){if(items.length)items.push('-');items.push([pc.kind=='patch'?'Yamayı sil':'Parçayı sil',()=>{save();S.POLYS=S.POLYS.filter(p=>p.id!=pc.id);U.sel=null;U.dirty=true;renderInfo();draw2D()}])}
  if(!items.length)return;
  U.ms=[];U.sel=pc.user?{t:'poly',id:pc.id,piece:pc.id,base:pc.base}:{t:'piece',piece:pc.id,base:pc.base};renderInfo();draw2D();
