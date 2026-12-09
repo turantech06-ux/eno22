@@ -57,6 +57,10 @@ select.f{text-align:left}
 .tools svg{width:20px;height:20px}
 .tools hr{border:0;border-top:1px solid var(--line);margin:2px 4px}
 #s2{width:100%;height:100%;display:block;touch-action:none;user-select:none}
+.cm{position:fixed;z-index:50;min-width:220px;background:#1c1d21;border:1px solid #3a3c44;border-radius:9px;padding:5px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.cm .ch{padding:6px 10px 5px;color:var(--mute);font-size:11.5px}
+.cm button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:6px;padding:8px 10px;cursor:pointer;color:var(--ink)}
+.cm button:hover{background:var(--acc);color:#071022}.cm hr{border:0;border-top:1px solid var(--line);margin:4px 2px}
 .hint2{position:absolute;right:10px;bottom:8px;background:rgba(20,21,24,.82);color:#e6e7ea;padding:5px 9px;border-radius:7px;font-size:12px;pointer-events:none;max-width:70%}
 #c3{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 .v3{position:absolute;left:10px;top:10px;display:flex;flex-wrap:wrap;gap:6px;z-index:3}
@@ -564,7 +568,7 @@ function render3D(){const{cam,view:v,ren,sc}=R3;const ty=v.ty;cam.position.set(v
 const s2=$('#s2');
 const ICON={sel:'<path d="M5 3l14 8-6 1.6L10 19z" fill="currentColor"/>',edit:'<path d="M4 18L18 4" stroke="currentColor" stroke-width="1.6"/><rect x="2" y="16" width="5" height="5" fill="currentColor"/><rect x="16" y="2" width="5" height="5" fill="none" stroke="currentColor" stroke-width="1.6"/>',add:'<path d="M3 17C8 6 14 6 20 17" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="11.5" cy="9" r="3" fill="currentColor"/><path d="M16 3v5M13.5 5.5h5" stroke="currentColor" stroke-width="1.6"/>',del:'<path d="M3 17C8 6 14 6 20 17" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="11.5" cy="9" r="3" fill="currentColor"/><path d="M13.5 4h5" stroke="currentColor" stroke-width="1.6"/>',cut:'<circle cx="6" cy="18" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="16" cy="18" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 16L18 3M14 16L5 4" stroke="currentColor" stroke-width="1.6"/>',poly:'<path d="M4 18L7 5l12 3-3 11z" fill="none" stroke="currentColor" stroke-width="1.6"/><g fill="currentColor"><rect x="2.5" y="16.5" width="3" height="3"/><rect x="5.5" y="3.5" width="3" height="3"/><rect x="17.5" y="6.5" width="3" height="3"/><rect x="14.5" y="17.5" width="3" height="3"/></g>',pan:'<path d="M8 11V5.5a1.5 1.5 0 013 0V10m0-5.5a1.5 1.5 0 013 0V10m0-4a1.5 1.5 0 013 0v7c0 4-2.5 7-6.5 7S5 17 4 14l-1-3a1.5 1.5 0 012.6-1.4L8 13" fill="none" stroke="currentColor" stroke-width="1.5"/>',fit:'<path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5" fill="none" stroke="currentColor" stroke-width="1.6"/>'};
 const TOOLS=[['sel','Seç / taşı (V)'],['edit','Nokta düzenle (A)'],['add','Nokta ekle (N)'],['del','Nokta sil (D)'],['-'],['cut','Kesim çizgisi (K)'],['poly','Poligon parça / yama (P)'],['-'],['pan','El (H)'],['fit','Sığdır (F)']];
-const HINT={sel:'Kalıba tıkla, sürükleyerek masada taşı. Dikiş kenarına tıkla: dikiş ayarları.',edit:'Noktayı ya da kenarı tut, çek. Shift+tık: çoklu seçim. Boş yerden sürükle: kutu ile seç. Ok tuşları: 1 mm. Çift tık: eğri/köşe.',add:'Kalıp kenarına tıkla, yeni nokta eklenir.',del:'Silmek istediğin noktaya tıkla. Dikiş uçları silinmez.',cut:'Kalıp noktasına ya da kenarına tıkla (turuncu işaret), sonra diğer noktaya tıkla: kesim hemen olur. Ara kırılma için boşluğa tıkla. Esc iptal.',poly:'Noktalara tıkla. İlk noktaya tıklayınca kapanır. Bir kalıbın üstüne çizersen yama olur.',pan:'Sürükleyerek kaydır. Tekerlek: yakınlaştır.'};
+const HINT={sel:'Kalıba tıkla, sürükleyerek masada taşı. Dikiş kenarına tıkla: dikiş ayarları. Kesilmiş parçaya sağ tıkla: geri alma seçenekleri.',edit:'Noktayı ya da kenarı tut, çek. Shift+tık: çoklu seçim. Boş yerden sürükle: kutu ile seç. Ok tuşları: 1 mm. Çift tık: eğri/köşe.',add:'Kalıp kenarına tıkla, yeni nokta eklenir.',del:'Silmek istediğin noktaya tıkla. Dikiş uçları silinmez.',cut:'Kalıp noktasına ya da kenarına tıkla (turuncu işaret), sonra diğer noktaya tıkla: kesim hemen olur. Ara kırılma için boşluğa tıkla. Esc iptal.',poly:'Noktalara tıkla. İlk noktaya tıklayınca kapanır. Bir kalıbın üstüne çizersen yama olur.',pan:'Sürükleyerek kaydır. Tekerlek: yakınlaştır.'};
 $('#tools').innerHTML=TOOLS.map(([k,t])=>k=='-'?'<hr>':`<button data-tool="${k}" title="${t}" aria-label="${t}"><svg viewBox="0 0 24 24">${ICON[k]}</svg></button>`).join('');
 const offOf=id=>S.OFF[id]||U.lay[id]||[0,0];
 const pcSh=pc=>(MODEL&&MODEL.shift&&MODEL.shift[pc.id])||[0,0];
@@ -611,7 +615,7 @@ function draw2D(){if(!MODEL)return;const v=U.v2,z=v.z,px=1/z,B=MODEL.B,sel=U.sel
   for(const d of D){const yy=d.h?(d.off||d.a[1]):0,a=d.h?[d.a[0],yy]:d.a,b=d.h?[d.b[0],yy]:d.b,mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,o=add2(o0,shAt(id,(d.a[0]+d.b[0])/2,(d.a[1]+d.b[1])/2)),c=act?'#1f6fff':'#2f5fb8',t=3*px,ax=a[0]+o[0],ay=a[1]+o[1],bx=b[0]+o[0],by=b[1]+o[1];
    h+=`<path d="M${ax} ${ay}L${bx} ${by}${d.h?`M${ax} ${ay-t}V${ay+t}M${bx} ${by-t}V${by+t}`:`M${ax-t} ${ay}H${ax+t}M${bx-t} ${by}H${bx+t}`}" stroke="${c}" stroke-width="1" vector-effect="non-scaling-stroke" fill="none" pointer-events="none"/><text x="${mx+o[0]}" y="${my+o[1]}" font-size="${10*px}" fill="${c}" text-anchor="middle" dy="${3.5*px}" ${d.h?'':`transform="rotate(-90 ${mx+o[0]} ${my+o[1]})"`} pointer-events="none" style="paint-order:stroke;stroke:#e9eaeb;stroke-width:${4*px}px" font-weight="600">${d.lab} ${f1(d.v)}</text>`}}
  // cuts
- for(const ct of S.CUTS)for(const cb of [ct.base,...Object.keys(B).filter(k=>k!=ct.base&&ekey(k)==ct.base)]){const b=B[cb];if(!b)continue;const o=offOf(b.kind=='patch'?b.host:cb),pts=ct.pts.map(p=>(p[0]+o[0]).toFixed(2)+','+(p[1]+o[1]).toFixed(2)).join(' '),cs=sel&&sel.t=='cut'&&sel.id==ct.id;
+ for(const ct of S.CUTS)for(const cb of [ct.base,...Object.keys(B).filter(k=>k!=ct.base&&ekey(k)==ct.base)]){const b=B[cb];if(!b)continue;if(ct.ok&&!(sel&&sel.t=='cut'&&sel.id==ct.id))continue;const o=offOf(b.kind=='patch'?b.host:cb),pts=ct.pts.map(p=>(p[0]+o[0]).toFixed(2)+','+(p[1]+o[1]).toFixed(2)).join(' '),cs=sel&&sel.t=='cut'&&sel.id==ct.id;
   h+=`<polyline points="${pts}" fill="none" stroke="transparent" stroke-width="${10*px}" data-k="cut|${ct.id}"/><polyline points="${pts}" fill="none" stroke="${ct.ok?(ct.biye?ct.bc||'#d23a2a':'#d2462a'):'#888'}" stroke-width="${cs?3:ct.biye?3:1.6}" stroke-dasharray="${ct.sewn===false?'6 4':'none'}" vector-effect="non-scaling-stroke" pointer-events="none"/>`;
   if(U.tool=='edit'||cs)ct.pts.forEach((p,k)=>h+=`<rect x="${p[0]+o[0]-4*px}" y="${p[1]+o[1]-4*px}" width="${8*px}" height="${8*px}" fill="#d2462a" stroke="#fff" stroke-width="${px}" data-k="cv|${ct.id}|${k}|${cb}"/>`)}
  // control points
@@ -642,7 +646,7 @@ function setCP(baseId,id,lx,ly,noSym){const b=MODEL.B[baseId],p=b.cps.find(q=>q.
 s2.addEventListener('contextmenu',e=>e.preventDefault());
 s2.addEventListener('wheel',e=>{e.preventDefault();const r=s2.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,v=U.v2,f=Math.exp(-e.deltaY*.0015),z=cl(v.z*f,.5,40);v.tx=mx-(mx-v.tx)*z/v.z;v.ty=my-(my-v.ty)*z/v.z;v.z=z;draw2D()},{passive:false});
 s2.addEventListener('pointerdown',e=>{const w=toWorld(e),t=e.target.closest('[data-k]'),k=t?t.dataset.k.split('|'):[];s2.setPointerCapture(e.pointerId);
- if(e.button==1||e.button==2||U.tool=='pan'||space){drag={pan:1,x:e.clientX,y:e.clientY};return}
+ closeCM();if(e.button==1||e.button==2||U.tool=='pan'||space){drag={pan:1,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,rb:e.button==2,k,w};return}
  const B=MODEL.B;
  if(U.tool=='cut'||U.tool=='poly'){if(!U.draw||U.draw.kind!=U.tool)U.draw={kind:U.tool,pts:[]};const P=U.draw.pts;
   if(U.tool=='poly'&&P.length>2&&Math.hypot(P[0][0]-w[0],P[0][1]-w[1])<10/U.v2.z){finishDraw();return}
@@ -678,7 +682,8 @@ s2.addEventListener('pointermove',e=>{const w=toWorld(e);
  if(drag.cv){const ct=S.CUTS.find(c=>c.id==drag.id),cb=drag.cb&&B[drag.cb]?drag.cb:ct.base,b=B[cb],o=offOf(b.kind=='patch'?b.host:cb);ct.pts[drag.k]=[sn(w[0]-o[0]),sn(w[1]-o[1])];U.dirty=true;return}
  if(drag.pv){const pg=S.POLYS.find(p=>p.id==drag.id),o=pg.host&&B[pg.host]?offOf(pg.host):[0,0];pg.pts[drag.k]=[sn(w[0]-o[0]),sn(w[1]-o[1])];U.dirty=true;return}
  if(drag.mv){const dx=w[0]-drag.w[0],dy=w[1]-drag.w[1];if(drag.id){S.OFF[drag.id]=[drag.o[0]+dx,drag.o[1]+dy];if(drag.id=='front'&&!S.OFF.pocket)0}else if(drag.poly){const pg=S.POLYS.find(p=>p.id==drag.poly);if(!drag.orig)drag.orig=pg.pts.map(p=>p.slice());pg.pts=drag.orig.map(p=>[p[0]+dx,p[1]+dy]);U.dirty=true}draw2D()}});
-const up=e=>{if(drag&&(drag.cp||drag.cv||drag.pv||drag.mcp)){U.tip=null;U.dirty=true}
+const up=e=>{if(drag&&drag.rb&&Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<5){const d=drag;drag=null;openCM(d.k,d.w,e);return}
+ if(drag&&(drag.cp||drag.cv||drag.pv||drag.mcp)){U.tip=null;U.dirty=true}
  if(drag&&drag.box){const b=U.box;U.box=null;if(b&&Math.hypot(b[1][0]-b[0][0],b[1][1]-b[0][1])*U.v2.z>4){const x0=Math.min(b[0][0],b[1][0]),x1=Math.max(b[0][0],b[1][0]),y0=Math.min(b[0][1],b[1][1]),y1=Math.max(b[0][1],b[1][1]),got=[];
    for(const id in MODEL.B){const bb=MODEL.B[id],o0=offOf(bb.kind=='patch'?bb.host:id);for(const p of bb.cps){const o=add2(o0,shAt(id,p.x,p.y)),x=p.x+o[0],y=p.y+o[1];if(x>=x0&&x<=x1&&y>=y0&&y<=y1)got.push({b:id,id:p.id})}}
    U.ms=drag.add?U.ms.concat(got.filter(g=>!U.ms.some(q=>q.b==g.b&&q.id==g.id))):got;selFromMs()}
@@ -712,12 +717,34 @@ function moveMs(dx,dy){U.ms.forEach(q=>{const p=cpOf(q);if(!p)return;const pair=
 function setTool(t){U.tool=t;U.draw=null;U.snap=null;U.tip=null;draw2D()}
 document.addEventListener('keydown',e=>{if(e.target.matches('input,select'))return;const k=e.key.toLowerCase();
  if((e.ctrlKey||e.metaKey)&&k=='z'){e.preventDefault();e.shiftKey?redo():undo();return}if((e.ctrlKey||e.metaKey)&&k=='y'){e.preventDefault();redo();return}
- if(k==' '){space=true;return}if(k=='escape'){U.draw=null;draw2D();return}if(k=='enter'){finishDraw();return}
+ if(k==' '){space=true;return}if(k=='escape'){closeCM();U.draw=null;draw2D();return}if(k=='enter'){finishDraw();return}
  if(k=='delete'||k=='backspace'){delSel();return}
  if(k.startsWith('arrow')&&U.ms.length){e.preventDefault();save();const st=e.shiftKey?1:.1;moveMs(k=='arrowleft'?-st:k=='arrowright'?st:0,k=='arrowup'?-st:k=='arrowdown'?st:0);return}
  const map={v:'sel',a:'edit',n:'add',d:'del',k:'cut',p:'poly',h:'pan'};if(map[k])setTool(map[k]);if(k=='f'){fit2D();draw2D()}});
 document.addEventListener('keyup',e=>{if(e.key==' ')space=false});
 function delSel(){const s=U.sel;if(!s)return;if(s.t=='cut'){save();S.CUTS=S.CUTS.filter(c=>c.id!=s.id)}else if(s.t=='poly'){save();S.POLYS=S.POLYS.filter(p=>p.id!=s.id)}else if(s.t=='cp'){delCP(s.base,s.id);return}else if(s.t=='ms'){save();for(const q of U.ms)if(!(PROT[q.b]||[]).includes(q.id)){const e=S.E[ekey(q.b)]=S.E[ekey(q.b)]||{};(e.del=e.del||[]).push(q.id)}U.ms=[]}else return;U.sel=null;U.dirty=true;renderInfo()}
+
+/* ---- right-click menu ---- */
+function closeCM(){const m=document.getElementById('cm');if(m)m.remove()}
+function removeCuts(ids){save();S.CUTS=S.CUTS.filter(c=>!ids.includes(c.id));for(const id of ids)delete S.SEAM['cut:'+id];U.sel=null;U.dirty=true;renderInfo();draw2D()}
+function openCM(k,w,e){closeCM();if(!MODEL)return;let pc=null;
+ if(k[0]=='pc')pc=MODEL.pieces.find(p=>p.id==k[1]);
+ if(!pc)for(const p of MODEL.pieces){const o=p.kind=='free'?[0,0]:add2(offOf(p.kind=='patch'?p.host:p.base),pcSh(p));if(inside(p.poly,w[0]-o[0],w[1]-o[1])){pc=p;break}}
+ if(!pc)return;const items=[];
+ const cuts=[...pc.id.matchAll(/\.(k\d+)[ab]/g)].map(m=>S.CUTS.find(c=>c.id==m[1])).filter(Boolean);
+ if(cuts.length){const last=cuts[cuts.length-1];
+  items.push([cuts.length>1?'Son kesimi geri al':'Eski haline getir (kesimi kaldır)',()=>removeCuts([last.id])]);
+  if(cuts.length>1)items.push(['Tüm kesimleri kaldır (ilk haline getir)',()=>removeCuts(cuts.map(c=>c.id))]);
+  items.push('-');
+  items.push([last.sewn===false?'Parçaları dikişle birleştir':'Parçaları ayrık bırak (dikişsiz)',()=>{save();last.sewn=last.sewn===false;U.dirty=true;renderInfo();draw2D()}]);
+  items.push(['Kesim çizgisini göster / düzenle',()=>{U.sel={t:'cut',id:last.id};U.ms=[];renderInfo();draw2D()}])}
+ if(pc.user){if(items.length)items.push('-');items.push([pc.kind=='patch'?'Yamayı sil':'Parçayı sil',()=>{save();S.POLYS=S.POLYS.filter(p=>p.id!=pc.id);U.sel=null;U.dirty=true;renderInfo();draw2D()}])}
+ if(!items.length)return;
+ U.ms=[];U.sel=pc.user?{t:'poly',id:pc.id,piece:pc.id,base:pc.base}:{t:'piece',piece:pc.id,base:pc.base};renderInfo();draw2D();
+ const m=document.createElement('div');m.className='cm';m.id='cm';m.innerHTML=`<div class="ch">${esc(pc.name)}</div>`;
+ for(const it of items){if(it=='-'){m.appendChild(document.createElement('hr'));continue}const b=document.createElement('button');b.textContent=it[0];b.onclick=()=>{closeCM();it[1]()};m.appendChild(b)}
+ document.body.appendChild(m);const r=m.getBoundingClientRect();m.style.left=Math.min(e.clientX,innerWidth-r.width-6)+'px';m.style.top=Math.min(e.clientY,innerHeight-r.height-6)+'px'}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#cm')&&!e.target.closest('#s2'))closeCM()});
 
 /* ---- info bar ---- */
 function fabSelect(cur){return`<select class="f" data-x="fab">${Object.entries(FABS).map(([k,f])=>`<option value="${k}" ${k==cur?'selected':''}>${esc(f.n)}</option>`).join('')}</select>`}
