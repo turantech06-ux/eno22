@@ -16,11 +16,37 @@
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:13px/1.4 "IBM Plex Sans",system-ui,sans-serif;overflow:hidden}
 button,input,select{font:inherit;color:inherit}
-.app{height:100%;display:grid;grid-template-rows:46px minmax(0,1fr)}
+.app{height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr)}
 .main{display:flex;min-height:0;min-width:0}
 .bar{display:flex;align-items:center;gap:10px;padding:0 max(12px,env(safe-area-inset-right,0px)) 0 max(12px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line);background:var(--pan)}
 .bar h1{font-size:16px;font-weight:700;margin:0 10px 0 0;letter-spacing:-.01em;white-space:nowrap}
 .bar .sp{flex:1}
+.mb{display:flex;align-items:stretch;height:30px;background:#101114;border-bottom:1px solid var(--line);padding:0 max(8px,env(safe-area-inset-left,0px));user-select:none}
+.mb .logo{font-weight:700;font-size:13px;display:flex;align-items:center;padding:0 12px 0 4px;white-space:nowrap}
+.mb .mi{position:relative}
+.mb .mi>button{height:100%;background:none;border:0;padding:0 10px;cursor:pointer;color:#c9ccd3;font-size:12.5px}
+.mb .mi>button:hover,.mb .mi.open>button{background:var(--pan2);color:var(--ink)}
+.dd{position:absolute;left:0;top:100%;z-index:60;min-width:250px;background:#1c1d21;border:1px solid #3a3c44;border-radius:0 0 8px 8px;padding:4px;box-shadow:0 12px 30px rgba(0,0,0,.5);display:none}
+.mi.open .dd{display:block}
+.dd button{display:grid;grid-template-columns:18px 1fr auto;gap:6px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:5px;padding:6px 8px;cursor:pointer;color:var(--ink);font-size:12.5px}
+.dd button:hover{background:var(--acc);color:#071022}.dd button:hover kbd{color:#071022}
+.dd kbd,.kbd{font:11px "IBM Plex Sans",sans-serif;color:var(--mute)}
+.dd hr{border:0;border-top:1px solid var(--line);margin:4px 2px}
+.tb{display:flex;align-items:center;gap:2px;height:42px;padding:0 max(8px,env(safe-area-inset-left,0px));background:var(--pan);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tb .g{display:flex;gap:2px;align-items:center}
+.tb .vr{width:1px;height:24px;background:var(--line);margin:0 8px;flex:none}
+.tb .ib{width:34px;height:32px;flex:none;border-radius:6px;border:0;background:none;cursor:pointer;display:grid;place-items:center;color:#cfd2d8;padding:0;position:relative}
+.tb .ib:hover{background:var(--pan2)}.tb .ib[aria-pressed=true]{background:var(--acc);color:#071022}
+.tb .ib svg{width:19px;height:19px}
+.tb .ib i{position:absolute;right:2px;bottom:1px;font:600 9px/1 "IBM Plex Sans",sans-serif;font-style:normal;opacity:.7}
+.tb .tg{display:flex;align-items:center;gap:6px;height:32px;padding:0 10px;border-radius:6px;border:1px solid var(--line);background:var(--pan2);cursor:pointer;white-space:nowrap;color:#c9ccd3;flex:none}
+.tb .tg[aria-pressed=true]{border-color:var(--acc);color:var(--ink);box-shadow:inset 0 0 0 1px var(--acc)}
+.tb .tg b{width:8px;height:8px;border-radius:2px;background:#555a63}.tb .tg[aria-pressed=true] b{background:var(--acc)}
+.tb .sp{flex:1;min-width:8px}
+.tb .wins .b{min-height:30px;padding:4px 10px}
+.kd{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.5);display:grid;place-items:center}
+.kd>div{background:#1c1d21;border:1px solid #3a3c44;border-radius:12px;padding:18px 22px;min-width:340px;max-height:85vh;overflow:auto}
+.kd h3{margin:0 0 10px;font-size:15px}.kd table{border-collapse:collapse;width:100%}.kd td{padding:5px 4px;border-bottom:1px solid var(--line)}.kd td:last-child{text-align:right;color:var(--acc);font-weight:600}
 .wins{display:flex;gap:4px;overflow-x:auto}
 .b{background:var(--pan2);border:1px solid var(--line);border-radius:7px;padding:6px 10px;cursor:pointer;min-height:32px;white-space:nowrap}
 .b:hover{border-color:#4a4d57}.b[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#071022}
@@ -51,11 +77,6 @@ select.f{text-align:left}
 .info .f{width:76px;padding:4px 6px}
 .info select.f{width:auto}
 .info input[type=color]{width:32px;height:28px;border:1px solid var(--line);border-radius:6px;background:var(--fld);padding:2px;cursor:pointer}
-.tools{position:absolute;left:26px;top:26px;display:flex;flex-direction:column;gap:4px;z-index:4;background:var(--pan);padding:5px;border-radius:10px;border:1px solid var(--line)}
-.tools button{width:36px;height:36px;border-radius:7px;border:0;background:none;cursor:pointer;display:grid;place-items:center;color:#cfd2d8;padding:0}
-.tools button:hover{background:var(--pan2)}.tools button[aria-pressed=true]{background:var(--acc);color:#071022}
-.tools svg{width:20px;height:20px}
-.tools hr{border:0;border-top:1px solid var(--line);margin:2px 4px}
 #s2{width:100%;height:100%;display:block;touch-action:none;user-select:none}
 .cm{position:fixed;z-index:50;min-width:220px;background:#1c1d21;border:1px solid #3a3c44;border-radius:9px;padding:5px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 .cm .ch{padding:6px 10px 5px;color:var(--mute);font-size:11.5px}
@@ -85,14 +106,16 @@ select.f{text-align:left}
 </style>
 
 <div class="app">
-  <header class="bar">
-    <h1>Kalıp Atölyesi</h1>
-    <nav class="wins" id="wins"><button class="b" data-win="dr">Ölçüler</button><button class="b" data-win="w2">2D kalıp</button><button class="b" data-win="w3">3D manken</button><button class="b" data-win="fp">Kumaşlar</button></nav>
+  <header class="mb" id="mb"><span class="logo">Kalıp Atölyesi</span></header>
+  <div class="tb" id="tb">
+    <div class="g"><button class="ib" id="undo" title="Geri al (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 7H4V2M4.5 7A8 8 0 1 1 5 16" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button><button class="ib" id="redo" title="İleri al (Ctrl+Y)"><svg viewBox="0 0 24 24"><path d="M15 7h5V2M19.5 7A8 8 0 1 0 19 16" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button></div>
+    <span class="vr"></span>
+    <div class="g" id="tools"></div>
+    <span class="vr"></span>
+    <div class="g"><button class="tg" data-tg="sa" title="Dikiş payını göster / gizle (S)"><b></b>Dikiş payı</button><button class="tg" data-tg="dim" title="Ölçüleri göster / gizle (M)"><b></b>Ölçüler</button><button class="tg" data-tg="sym" title="Simetrik düzenle"><b></b>Simetrik</button></div>
     <span class="sp"></span>
-    <button class="b" id="undo" title="Ctrl+Z">Geri al</button>
-    <button class="b" id="redo" title="Ctrl+Y">İleri al</button>
-    <button class="b" id="reset">Kalıbı sıfırla</button>
-  </header>
+    <nav class="wins g" id="wins"><button class="b" data-win="dr">Kalıp ayarları</button><button class="b" data-win="w2">2D</button><button class="b" data-win="w3">3D</button><button class="b" data-win="fp">Kumaşlar</button></nav>
+  </div>
   <main class="main">
     <aside class="dr" id="dr"></aside>
     <section class="w2" id="w2">
@@ -100,7 +123,6 @@ select.f{text-align:left}
       <div style="position:relative;min-height:0">
         <svg id="s2" aria-label="2D kalıp penceresi"></svg>
         <div class="hint2" id="hint2"></div>
-        <div class="tools" id="tools"></div>
       </div>
     </section>
     <div class="split" id="split" title="Sürükleyerek genişlet"></div>
@@ -567,9 +589,9 @@ function render3D(){const{cam,view:v,ren,sc}=R3;const ty=v.ty;cam.position.set(v
 /* ================= 2D window ================= */
 const s2=$('#s2');
 const ICON={sel:'<path d="M5 3l14 8-6 1.6L10 19z" fill="currentColor"/>',edit:'<path d="M4 18L18 4" stroke="currentColor" stroke-width="1.6"/><rect x="2" y="16" width="5" height="5" fill="currentColor"/><rect x="16" y="2" width="5" height="5" fill="none" stroke="currentColor" stroke-width="1.6"/>',add:'<path d="M3 17C8 6 14 6 20 17" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="11.5" cy="9" r="3" fill="currentColor"/><path d="M16 3v5M13.5 5.5h5" stroke="currentColor" stroke-width="1.6"/>',del:'<path d="M3 17C8 6 14 6 20 17" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="11.5" cy="9" r="3" fill="currentColor"/><path d="M13.5 4h5" stroke="currentColor" stroke-width="1.6"/>',cut:'<circle cx="6" cy="18" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="16" cy="18" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 16L18 3M14 16L5 4" stroke="currentColor" stroke-width="1.6"/>',poly:'<path d="M4 18L7 5l12 3-3 11z" fill="none" stroke="currentColor" stroke-width="1.6"/><g fill="currentColor"><rect x="2.5" y="16.5" width="3" height="3"/><rect x="5.5" y="3.5" width="3" height="3"/><rect x="17.5" y="6.5" width="3" height="3"/><rect x="14.5" y="17.5" width="3" height="3"/></g>',pan:'<path d="M8 11V5.5a1.5 1.5 0 013 0V10m0-5.5a1.5 1.5 0 013 0V10m0-4a1.5 1.5 0 013 0v7c0 4-2.5 7-6.5 7S5 17 4 14l-1-3a1.5 1.5 0 012.6-1.4L8 13" fill="none" stroke="currentColor" stroke-width="1.5"/>',fit:'<path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5" fill="none" stroke="currentColor" stroke-width="1.6"/>'};
-const TOOLS=[['sel','Seç / taşı (V)'],['edit','Nokta düzenle (A)'],['add','Nokta ekle (N)'],['del','Nokta sil (D)'],['-'],['cut','Kesim çizgisi (K)'],['poly','Poligon parça / yama (P)'],['-'],['pan','El (H)'],['fit','Sığdır (F)']];
+const TOOLS=[['sel','Seç / taşı (V)'],['edit','Nokta düzenle (A)'],['add','Nokta ekle (N)'],['del','Nokta sil (D)'],['-'],['cut','Kesim çizgisi (C)'],['poly','Poligon parça / yama (P)'],['-'],['pan','El (H)'],['fit','Sığdır (F)']];
 const HINT={sel:'Kalıba tıkla, sürükleyerek masada taşı. Dikiş kenarına tıkla: dikiş ayarları. Kesilmiş parçaya sağ tıkla: geri alma seçenekleri.',edit:'Noktayı ya da kenarı tut, çek. Shift+tık: çoklu seçim. Boş yerden sürükle: kutu ile seç. Ok tuşları: 1 mm. Çift tık: eğri/köşe.',add:'Kalıp kenarına tıkla, yeni nokta eklenir.',del:'Silmek istediğin noktaya tıkla. Dikiş uçları silinmez.',cut:'Kalıp noktasına ya da kenarına tıkla (turuncu işaret), sonra diğer noktaya tıkla: kesim hemen olur. Ara kırılma için boşluğa tıkla. Esc iptal.',poly:'Noktalara tıkla. İlk noktaya tıklayınca kapanır. Bir kalıbın üstüne çizersen yama olur.',pan:'Sürükleyerek kaydır. Tekerlek: yakınlaştır.'};
-$('#tools').innerHTML=TOOLS.map(([k,t])=>k=='-'?'<hr>':`<button data-tool="${k}" title="${t}" aria-label="${t}"><svg viewBox="0 0 24 24">${ICON[k]}</svg></button>`).join('');
+$('#tools').innerHTML=TOOLS.map(([k,t])=>k=='-'?'<span class="vr" style="margin:0 4px"></span>':`<button class="ib" data-tool="${k}" title="${t}" aria-label="${t}"><svg viewBox="0 0 24 24">${ICON[k]}</svg><i>${(t.match(/\((\w)\)/)||[])[1]||''}</i></button>`).join('');
 const offOf=id=>S.OFF[id]||U.lay[id]||[0,0];
 const pcSh=pc=>(MODEL&&MODEL.shift&&MODEL.shift[pc.id])||[0,0];
 function shAt(base,x,y){if(!MODEL||!MODEL.shift)return[0,0];let best=null,bd=1e9;for(const pc of MODEL.pieces){if(pc.base!=base||!MODEL.shift[pc.id])continue;if(inside(pc.poly,x,y))return MODEL.shift[pc.id];const P=pc.poly;for(let i=0;i<P.length;i+=2){const d=(P[i].x-x)**2+(P[i].y-y)**2;if(d<bd){bd=d;best=MODEL.shift[pc.id]}}}return best||[0,0]}
@@ -637,7 +659,7 @@ function draw2D(){if(!MODEL)return;const v=U.v2,z=v.z,px=1/z,B=MODEL.B,sel=U.sel
  for(let Y=Math.floor(-v.ty/z/stp)*stp;Y<=(SH-v.ty)/z;Y+=stp){const sy=v.ty+Y*z;if(sy<18)continue;const M=Math.abs(Y/maj-Math.round(Y/maj))<1e-6;rl+=`<line y1="${sy}" x1="${M?6:12}" y2="${sy}" x2="18" stroke="#5b5f66" stroke-width="${M?1:.6}"/>`;if(M)rl+=`<text x="9" y="${sy+2}" font-size="9" fill="#3d4047" transform="rotate(-90 9 ${sy+2})">${Math.round(Y)}</text>`}
  rl+=`<rect width="18" height="18" fill="#d3d4d7"/><text x="3" y="12" font-size="8" fill="#3d4047">cm</text>`;
  s2.innerHTML=`<defs>${defs}</defs><g transform="translate(${v.tx} ${v.ty}) scale(${z})"><rect x="-2000" y="-2000" width="4000" height="4000" fill="url(#g10)"/>${h}</g><g pointer-events="none">${rl}</g>`;
- $('#hint2').textContent=HINT[U.tool]||'';$$('#tools [data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool==U.tool))}
+ $('#hint2').textContent=HINT[U.tool]||'';$$('#tools [data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool==U.tool));syncTG()}
 
 /* ---- 2D interaction ---- */
 let drag=null,space=false;
@@ -716,12 +738,13 @@ function cpOf(q){const b=MODEL.B[q.b];return b&&b.cps.find(p=>p.id==q.id)}
 function selFromMs(){U.sel=U.ms.length==1?{t:'cp',base:U.ms[0].b,id:U.ms[0].id}:U.ms.length?{t:'ms'}:null}
 function moveMs(dx,dy){U.ms.forEach(q=>{const p=cpOf(q);if(!p)return;const pair=U.ms.some(o=>o.b==q.b&&o.id!=q.id&&o.id==mid(q.id));setCP(q.b,q.id,p.x+dx,p.y+dy,pair)})}
 function setTool(t){U.tool=t;U.draw=null;U.snap=null;U.tip=null;draw2D()}
-document.addEventListener('keydown',e=>{if(e.target.matches('input,select'))return;const k=e.key.toLowerCase();
+document.addEventListener('keydown',e=>{if(e.target.matches('input,select'))return;const k=e.key.toLowerCase();if(k=='escape'&&(closeMenus()|closeKD()))return;
  if((e.ctrlKey||e.metaKey)&&k=='z'){e.preventDefault();e.shiftKey?redo():undo();return}if((e.ctrlKey||e.metaKey)&&k=='y'){e.preventDefault();redo();return}
  if(k==' '){space=true;return}if(k=='escape'){closeCM();U.draw=null;draw2D();return}if(k=='enter'){finishDraw();return}
  if(k=='delete'||k=='backspace'){delSel();return}
+ if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key=='?'){showKD();return}if(k=='s'){CMD.sa();return}if(k=='m'){CMD.dim();return}
  if(k.startsWith('arrow')&&U.ms.length){e.preventDefault();save();const st=e.shiftKey?1:.1;moveMs(k=='arrowleft'?-st:k=='arrowright'?st:0,k=='arrowup'?-st:k=='arrowdown'?st:0);return}
- const map={v:'sel',a:'edit',n:'add',d:'del',k:'cut',p:'poly',h:'pan'};if(map[k])setTool(map[k]);if(k=='f'){fit2D();draw2D()}});
+ const map={v:'sel',a:'edit',n:'add',d:'del',c:'cut',p:'poly',h:'pan'};if(map[k])setTool(map[k]);if(k=='f'){fit2D();draw2D()}});
 document.addEventListener('keyup',e=>{if(e.key==' ')space=false});
 function delSel(){const s=U.sel;if(!s)return;if(s.t=='cut'){save();S.CUTS=S.CUTS.filter(c=>c.id!=s.id)}else if(s.t=='poly'){save();S.POLYS=S.POLYS.filter(p=>p.id!=s.id)}else if(s.t=='cp'){delCP(s.base,s.id);return}else if(s.t=='ms'){save();for(const q of U.ms)if(!(PROT[q.b]||[]).includes(q.id)){const e=S.E[ekey(q.b)]=S.E[ekey(q.b)]||{};(e.del=e.del||[]).push(q.id)}U.ms=[]}else return;U.sel=null;U.dirty=true;renderInfo()}
 
@@ -752,7 +775,7 @@ function fabSelect(cur){return`<select class="f" data-x="fab">${Object.entries(F
 function seamCtl(g){const st=seamOf(g),T0=isFree(g)?FTY:STY,E=(MODEL.SG&&MODEL.SG[g]||{edges:[]}).edges,nA=E.find(e=>e.side=='A'),nB=E.find(e=>e.side=='B'),L=T0[st.t].L||[],nm=e=>e?(MODEL.B[e.base]?MODEL.pieces.find(p=>p.base==e.base)&&MODEL.B[e.base].name:'Yama'):'';
  return`<select class="f" data-x="st">${Object.entries(T0).map(([k,t])=>`<option value="${k}" ${k==st.t?'selected':''}>${t.n}</option>`).join('')}</select><span class="m">Pay</span><input class="f" type="number" step="0.1" min="0" max="6" data-x="ssa" value="${f1(st.sa)}"><span class="m">cm · Adım</span><input class="f" type="number" step="0.5" min="1" max="8" data-x="ssl" value="${st.sl}"><span class="m">mm · İğne ipliği</span><input type="color" data-x="scol" value="${st.col}">${L.some(l=>l.c2)?`<span class="m">Lüper ipliği</span><input type="color" data-x="scol2" value="${st.col2}">`:''}<span class="m">Büzgü</span><input class="f" type="number" step="5" min="40" max="100" data-x="sg" value="${st.g}"><span class="m">%</span>${nB&&L.some(l=>!l.z&&!l.b)?`<span class="m">Çıma tarafı</span><select class="f" data-x="sside"><option value="A" ${st.side=='A'?'selected':''}>${g.startsWith('cut:')?'Üst/sol parça':esc(nm(nA))}</option><option value="B" ${st.side=='B'?'selected':''}>${g.startsWith('cut:')?'Alt/sağ parça':esc(nm(nB))}</option></select>`:''}`}
 function renderInfo(){if(U.sel&&U.sel.t=='seam'&&MODEL&&MODEL.SG&&!MODEL.SG[U.sel.g])U.sel=null;const s=U.sel,el=$('#info');if(!MODEL){el.innerHTML='';return}const B=MODEL.B;let h='';
- if(!s)h=`<span class="nm">Kalıp masası</span><span class="m">${MODEL.pieces.length} parça</span><label class="chk"><input type="checkbox" data-x="sym" ${S.P.sym?'checked':''}> Simetrik düzenle</label><label class="chk"><input type="checkbox" data-x="sa" ${U.showSA?'checked':''}> Dikiş payı</label><label class="chk"><input type="checkbox" data-x="dim" ${U.showDim?'checked':''}> Ölçüler (cm)</label><span class="m">Seç aracında dikişe tıkla: dikiş ayarları</span>`;
+ if(!s)h=`<span class="nm">Kalıp masası</span><span class="m">${MODEL.pieces.length} parça · Bir parçaya tıkla, ayarları burada görünür · Kısayollar için ? tuşu</span>`;
  else if(s.t=='piece'){const pc=MODEL.pieces.find(p=>p.id==s.piece);if(!pc){U.sel=null;return renderInfo()}const[ft,col]=fabOf(pc);let A=0;const P=pc.poly;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];A+=a.x*b.y-b.x*a.y}
   h=`<span class="nm">${esc(pc.name)}</span>${fabSelect(ft)}<input type="color" data-x="col" value="${col}"><span class="m">Alan ${Math.round(Math.abs(A)/2)} cm²</span>${B[pc.base]&&B[pc.base].sym?`<label class="chk"><input type="checkbox" data-x="sym" ${S.P.sym?'checked':''}> Simetrik</label>`:''}${S.E[ekey(pc.base)]?'<button class="b" data-x="clr">Nokta düzenlemelerini sil</button>':''}`}
  else if(s.t=='cp'){const b=B[s.base],p=b&&b.cps.find(q=>q.id==s.id);if(!p){U.sel=null;return renderInfo()}
@@ -845,7 +868,35 @@ $('#dr').addEventListener('pointerdown',e=>{const l=e.target.closest('[data-scru
 
 /* ================= top bar, 3D controls ================= */
 $('#undo').onclick=undo;$('#redo').onclick=redo;
-$('#reset').onclick=()=>{save();S.E={};S.CUTS=[];S.POLYS=[];S.OFF={};U.sel=null;U.dirty=true;U.fit=true;renderInfo()};
+const CMD={
+ reset:()=>{if(!confirm('Kalıptaki tüm düzenlemeler, kesimler ve yamalar silinsin mi? (Geri al ile dönebilirsin)'))return;save();S.E={};S.CUTS=[];S.POLYS=[];S.OFF={};U.sel=null;U.dirty=true;U.fit=true;renderInfo()},
+ save:()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='kalip.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)},
+ open:()=>{const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=()=>{const f=i.files[0];if(!f)return;f.text().then(t=>{try{const n=JSON.parse(t);if(!n||!n.P)throw 0;save();S=Object.assign({E:{},CUTS:[],POLYS:[],FAB:{},OFF:{},SEAM:{},cnt:0},n);U.sel=null;U.ms=[];U.dirty=true;U.fit=true;renderDrafter();renderFab();renderInfo()}catch(_){flash('Bu dosya bir kalıp dosyası değil.')}})};i.click()},
+ undo,redo,del:()=>delSel(),
+ sa:()=>{U.showSA=!U.showSA;U.dirty=true;syncTG()},
+ dim:()=>{U.showDim=!U.showDim;draw2D()},
+ sym:()=>{S.P.sym=!S.P.sym;syncTG();renderInfo()},
+ fit:()=>{fit2D();draw2D()},
+ keys:()=>showKD()};
+const MENUS=[
+ ['Dosya',[['Yeni kalıp (sıfırla)','reset'],'-',['Kalıbı kaydet (.json)','save','Ctrl+S'],['Kalıp aç…','open','Ctrl+O']]],
+ ['Düzenle',[['Geri al','undo','Ctrl+Z'],['İleri al','redo','Ctrl+Y'],'-',['Seçileni sil','del','Del']]],
+ ['Görünüm',[['Dikiş payı','sa','S',()=>U.showSA],['Ölçüler','dim','M',()=>U.showDim],'-',['Kalıp ayarları paneli','win:dr','',()=>U.win.dr],['2D pencere','win:w2','',()=>U.win.w2],['3D pencere','win:w3','',()=>U.win.w3],['Kumaş paneli','win:fp','',()=>U.win.fp],'-',['Ekrana sığdır','fit','F']]],
+ ['Araçlar',TOOLS.filter(t=>t[0]!='fit').map(t=>t[0]=='-'?'-':[t[1].replace(/ \(\w\)/,''),'tool:'+t[0],(t[1].match(/\((\w)\)/)||[])[1],()=>U.tool==t[0]]).concat(['-',['Simetrik düzenle','sym','',()=>S.P.sym]])],
+ ['Yardım',[['Klavye kısayolları','keys','?']]]];
+$('#mb').insertAdjacentHTML('beforeend',MENUS.map(([n,it],i)=>`<div class="mi" data-m="${i}"><button>${n}</button><div class="dd"></div></div>`).join(''));
+function closeMenus(){const o=$$('#mb .mi.open');o.forEach(m=>m.classList.remove('open'));return o.length>0}
+function openMenu(m){closeMenus();const it=MENUS[m.dataset.m][1];m.querySelector('.dd').innerHTML=it.map(x=>x=='-'?'<hr>':`<button data-cmd="${x[1]}"><span>${x[3]&&x[3]()?'✓':''}</span><span>${x[0]}</span><kbd>${x[2]||''}</kbd></button>`).join('');m.classList.add('open')}
+$('#mb').addEventListener('click',e=>{const c=e.target.closest('[data-cmd]');if(c){closeMenus();runCmd(c.dataset.cmd);return}const m=e.target.closest('.mi');if(!m)return;m.classList.contains('open')?closeMenus():openMenu(m)});
+$('#mb').addEventListener('pointerover',e=>{const m=e.target.closest('.mi');if(m&&!m.classList.contains('open')&&$('#mb .mi.open'))openMenu(m)});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#mb'))closeMenus()});
+function runCmd(c){if(c.startsWith('tool:')){setTool(c.slice(5));return}if(c.startsWith('win:')){const b=$(`[data-win="${c.slice(4)}"]`);if(b)b.click();return}if(CMD[c])CMD[c]()}
+$('#tb').addEventListener('click',e=>{const t=e.target.closest('[data-tg]');if(t)CMD[t.dataset.tg]()});
+function syncTG(){const st={sa:U.showSA,dim:U.showDim,sym:S.P.sym};$$('#tb [data-tg]').forEach(b=>b.setAttribute('aria-pressed',!!st[b.dataset.tg]))}
+document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey))return;const k=e.key.toLowerCase();if(k=='s'){e.preventDefault();CMD.save()}if(k=='o'){e.preventDefault();CMD.open()}});
+function closeKD(){const d=document.getElementById('kd');if(d)d.remove();return!!d}
+function showKD(){closeKD();const R=[['Seç / taşı','V'],['Nokta düzenle','A'],['Nokta ekle','N'],['Nokta sil','D'],['Kesim','C'],['Poligon parça / yama','P'],['El (kaydır)','H veya Boşluk'],['Ekrana sığdır','F'],['Dikiş payı göster / gizle','S'],['Ölçüler göster / gizle','M'],['Geri al','Ctrl+Z'],['İleri al','Ctrl+Y'],['Seçileni sil','Delete'],['Kaydet','Ctrl+S'],['Aç','Ctrl+O'],['Çizimi bitir','Enter'],['İptal','Esc'],['Kesilmiş parça seçenekleri','Sağ tık']];
+ const d=document.createElement('div');d.className='kd';d.id='kd';d.innerHTML=`<div><h3>Klavye kısayolları</h3><table>${R.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table></div>`;d.onclick=e=>{if(e.target==d)closeKD()};document.body.appendChild(d)}
 $('#v3').addEventListener('click',e=>{const v=e.target.dataset.v;if(v!=null){Object.assign(R3.view,{yaw:[0,.65,PI/2,PI][v],pitch:.08,tx:0});R3.need=1}});
 $('#seamTg').onclick=e=>{R3.seams=!R3.seams;e.target.setAttribute('aria-pressed',R3.seams);sync3D()};
 $('#avTg').onclick=e=>{R3.aG.visible=!R3.aG.visible;e.target.setAttribute('aria-pressed',R3.aG.visible);R3.need=1};
