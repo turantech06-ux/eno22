@@ -32,18 +32,26 @@ button,input,select{font:inherit;color:inherit}
 .dd button:hover{background:var(--acc);color:#071022}.dd button:hover kbd{color:#071022}
 .dd kbd,.kbd{font:11px "IBM Plex Sans",sans-serif;color:var(--mute)}
 .dd hr{border:0;border-top:1px solid var(--line);margin:4px 2px}
-.tb{display:flex;align-items:center;gap:2px;height:42px;padding:0 max(8px,env(safe-area-inset-left,0px));background:var(--pan);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
-.tb .g{display:flex;gap:2px;align-items:center}
-.tb .vr{width:1px;height:24px;background:var(--line);margin:0 8px;flex:none}
-.tb .ib{width:34px;height:32px;flex:none;border-radius:6px;border:0;background:none;cursor:pointer;display:grid;place-items:center;color:#cfd2d8;padding:0;position:relative}
-.tb .ib:hover{background:var(--pan2)}.tb .ib[aria-pressed=true]{background:var(--acc);color:#071022}
-.tb .ib svg{width:19px;height:19px}
-.tb .ib i{position:absolute;right:2px;bottom:1px;font:600 9px/1 "IBM Plex Sans",sans-serif;font-style:normal;opacity:.7}
-.tb .tg{display:flex;align-items:center;gap:6px;height:32px;padding:0 10px;border-radius:6px;border:1px solid var(--line);background:var(--pan2);cursor:pointer;white-space:nowrap;color:#c9ccd3;flex:none}
-.tb .tg[aria-pressed=true]{border-color:var(--acc);color:var(--ink);box-shadow:inset 0 0 0 1px var(--acc)}
-.tb .tg b{width:8px;height:8px;border-radius:2px;background:#555a63}.tb .tg[aria-pressed=true] b{background:var(--acc)}
-.tb .sp{flex:1;min-width:8px}
-.tb .wins .b{min-height:30px;padding:4px 10px}
+.mb .msp{flex:1}.mb .mg{display:flex;align-items:center;gap:2px}.mb .vr{width:1px;height:18px;background:var(--line);margin:0 8px;align-self:center}
+.mb .ib{width:30px;height:26px;align-self:center;border-radius:5px;border:0;background:none;cursor:pointer;display:grid;place-items:center;color:#cfd2d8;padding:0}.mb .ib:hover{background:var(--pan2)}.mb .ib svg{width:16px;height:16px}
+.wb2{height:24px;align-self:center;padding:0 10px;border:1px solid var(--line);background:none;color:var(--mute);cursor:pointer;font-size:12px;margin-left:-1px}
+.wb2:first-child{border-radius:5px 0 0 5px}.wb2:last-child{border-radius:0 5px 5px 0}.wb2[aria-pressed=true]{background:var(--pan2);color:var(--ink)}
+.wh>*{flex:none}.wh>.g{flex:0 1 auto}.wh>.sp{flex:1}
+.wh,.tb{display:flex;flex-wrap:wrap;align-items:center;gap:4px 2px;min-height:40px;padding:5px 8px;background:var(--pan);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;flex:none}
+.wh .wt{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-right:10px;white-space:nowrap}
+.wh .lb{color:var(--mute);font-size:12px;margin-right:4px}
+.sb{height:28px;padding:0 9px;border-radius:5px;border:1px solid var(--line);background:var(--pan2);cursor:pointer;white-space:nowrap;flex:none}.sb:hover{border-color:#4a4d57}
+.st3{color:var(--mute);font-size:12px;white-space:nowrap}.st3 .dot{margin-right:2px}
+.tb .g,.wh .g{display:flex;flex-wrap:wrap;gap:4px 2px;align-items:center}
+.tb .vr,.wh .vr{width:1px;height:24px;background:var(--line);margin:0 8px;flex:none}
+.wh .ib{width:34px;height:32px;flex:none;border-radius:6px;border:0;background:none;cursor:pointer;display:grid;place-items:center;color:#cfd2d8;padding:0;position:relative}
+.wh .ib:hover{background:var(--pan2)}.wh .ib[aria-pressed=true]{background:var(--acc);color:#071022}
+.wh .ib svg{width:19px;height:19px}
+.wh .ib i{position:absolute;right:2px;bottom:1px;font:600 9px/1 "IBM Plex Sans",sans-serif;font-style:normal;opacity:.7}
+.wh .tg{display:flex;align-items:center;gap:6px;height:32px;padding:0 10px;border-radius:6px;border:1px solid var(--line);background:var(--pan2);cursor:pointer;white-space:nowrap;color:#c9ccd3;flex:none}
+.wh .tg[aria-pressed=true]{border-color:var(--acc);color:var(--ink);box-shadow:inset 0 0 0 1px var(--acc)}
+.wh .tg b{width:8px;height:8px;border-radius:2px;background:#555a63}.wh .tg[aria-pressed=true] b{background:var(--acc)}
+.wh .sp{flex:1;min-width:8px}
 .kd{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.5);display:grid;place-items:center}
 .kd>div{background:#1c1d21;border:1px solid #3a3c44;border-radius:12px;padding:18px 22px;min-width:340px;max-height:85vh;overflow:auto}
 .kd h3{margin:0 0 10px;font-size:15px}.kd table{border-collapse:collapse;width:100%}.kd td{padding:5px 4px;border-bottom:1px solid var(--line)}.kd td:last-child{text-align:right;color:var(--acc);font-weight:600}
@@ -70,9 +78,12 @@ select.f{text-align:left}
 .ro{padding:6px 10px 9px;color:var(--mute);font-size:12px;border-top:1px dashed var(--line)}
 .ro b{color:var(--ink);font-weight:600}.ro .w{color:var(--warn)}.ro .g{color:var(--ok)}
 .w2{flex:1 1 0;position:relative;background:#c4c6c9;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr)}
-.w3{flex:1 1 0;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#3a3d44 0%,#23252a 60%,#1a1b1f 100%)}
+.w3b{position:relative;min-height:0;background:radial-gradient(ellipse at 50% 35%,#3a3d44 0%,#23252a 60%,#1a1b1f 100%)}
+.w3{flex:1 1 0;position:relative;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr);background:#1a1b1f}
 .ttl{position:absolute;left:0;right:0;top:0;height:0;z-index:3}
-.info{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:7px 10px;background:var(--pan);border-bottom:1px solid var(--line);min-height:44px}
+.info{display:flex;flex-wrap:wrap;align-items:center;gap:8px 8px;padding:10px 12px;background:var(--pan);border-bottom:1px solid var(--line);min-height:60px;max-height:48%;overflow-y:auto;flex:none}
+.info .nm{flex-basis:100%;font-size:13.5px}
+.info .b{min-height:28px;padding:4px 9px}
 .info .nm{font-weight:600}.info .m{color:var(--mute)}
 .info .f{width:76px;padding:4px 6px}
 .info select.f{width:auto}
@@ -84,12 +95,8 @@ select.f{text-align:left}
 .cm button:hover{background:var(--acc);color:#071022}.cm hr{border:0;border-top:1px solid var(--line);margin:4px 2px}
 .hint2{position:absolute;right:10px;bottom:8px;background:rgba(20,21,24,.82);color:#e6e7ea;padding:5px 9px;border-radius:7px;font-size:12px;pointer-events:none;max-width:70%}
 #c3{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
-.v3{position:absolute;left:10px;top:10px;display:flex;flex-wrap:wrap;gap:6px;z-index:3}
-.v3 .b{background:rgba(28,29,33,.85)}
-.v3 .b[aria-pressed=true]{background:var(--acc);color:#071022}
-.st3{position:absolute;left:10px;bottom:10px;display:flex;gap:8px;align-items:center;z-index:3;color:var(--mute);font-size:12px;background:rgba(28,29,33,.85);border:1px solid var(--line);padding:6px 10px;border-radius:8px}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
-.fp{width:236px;flex:none;background:var(--pan);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.fp{width:280px;flex:none;background:var(--pan);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
 .split{width:6px;flex:none;cursor:col-resize;background:var(--line)}.split:hover{background:var(--acc)}
 [data-k^="cp|"],[data-k^="pv|"],[data-k^="cv|"]{cursor:grab}
 .fp h3{margin:0;font-size:13px;padding:12px;border-bottom:1px solid var(--line)}
@@ -102,24 +109,15 @@ select.f{text-align:left}
 .sw[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
 .load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);pointer-events:none}
 @media(max-width:1180px){.dr{width:290px}.fp{width:200px}}
-@media(max-width:900px){.bar{gap:5px}.bar .b{padding:5px 7px;font-size:12px}.bar h1{display:none}.dr,.fp{width:auto;flex:1 1 0;border:0}.split{display:none!important}.st3{bottom:auto;top:52px}}
+@media(max-width:900px){.bar{gap:5px}.bar .b{padding:5px 7px;font-size:12px}.bar h1{display:none}.dr,.fp{width:auto;flex:1 1 0;border:0}.split{display:none!important}}
 </style>
 
 <div class="app">
-  <header class="mb" id="mb"><span class="logo">Kalıp Atölyesi</span></header>
-  <div class="tb" id="tb">
-    <div class="g"><button class="ib" id="undo" title="Geri al (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 7H4V2M4.5 7A8 8 0 1 1 5 16" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button><button class="ib" id="redo" title="İleri al (Ctrl+Y)"><svg viewBox="0 0 24 24"><path d="M15 7h5V2M19.5 7A8 8 0 1 0 19 16" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button></div>
-    <span class="vr"></span>
-    <div class="g" id="tools"></div>
-    <span class="vr"></span>
-    <div class="g"><button class="tg" data-tg="sa" title="Dikiş payını göster / gizle (S)"><b></b>Dikiş payı</button><button class="tg" data-tg="dim" title="Ölçüleri göster / gizle (M)"><b></b>Ölçüler</button><button class="tg" data-tg="sym" title="Simetrik düzenle"><b></b>Simetrik</button></div>
-    <span class="sp"></span>
-    <nav class="wins g" id="wins"><button class="b" data-win="dr">Kalıp ayarları</button><button class="b" data-win="w2">2D</button><button class="b" data-win="w3">3D</button><button class="b" data-win="fp">Kumaşlar</button></nav>
-  </div>
+  <header class="mb" id="mb"><span class="logo">Kalıp Atölyesi</span><span class="msp"></span><div class="mg"><button class="ib" id="undo" title="Geri al (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 7H4V2M4.5 7A8 8 0 1 1 5 16" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button><button class="ib" id="redo" title="İleri al (Ctrl+Y)"><svg viewBox="0 0 24 24"><path d="M15 7h5V2M19.5 7A8 8 0 1 0 19 16" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button></div><span class="vr"></span><nav class="wins mg" id="wins" title="Pencereleri aç / kapa"><button class="wb2" data-win="dr">Kalıp ayarları</button><button class="wb2" data-win="w2">2D</button><button class="wb2" data-win="w3">3D</button><button class="wb2" data-win="fp">Özellikler</button></nav></header>
   <main class="main">
     <aside class="dr" id="dr"></aside>
     <section class="w2" id="w2">
-      <div class="info" id="info"></div>
+      <div class="wh" id="tb"><span class="wt">2D Kalıp</span><div class="g" id="tools"></div><span class="vr"></span><div class="g"><button class="tg" data-tg="sa" title="Dikiş payını göster / gizle (S)"><b></b>Dikiş payı</button><button class="tg" data-tg="dim" title="Ölçüleri göster / gizle (M)"><b></b>Ölçüler</button><button class="tg" data-tg="sym" title="Simetrik düzenle"><b></b>Simetrik</button></div></div>
       <div style="position:relative;min-height:0">
         <svg id="s2" aria-label="2D kalıp penceresi"></svg>
         <div class="hint2" id="hint2"></div>
@@ -127,12 +125,12 @@ select.f{text-align:left}
     </section>
     <div class="split" id="split" title="Sürükleyerek genişlet"></div>
     <section class="w3" id="w3">
-      <canvas id="c3" aria-label="3D manken"></canvas>
-      <div class="v3" id="v3"><button class="b" data-v="0">Ön</button><button class="b" data-v="1">3/4</button><button class="b" data-v="2">Yan</button><button class="b" data-v="3">Arka</button><button class="b" id="seamTg" aria-pressed="true">Dikişler</button><button class="b" id="avTg" aria-pressed="true">Manken</button></div>
-      <div class="st3"><span class="dot" id="sdot"></span><span id="stxt">Simülasyon</span><button class="b" id="simTg">Duraklat</button><button class="b" id="redress">Yeniden giydir</button></div>
-      <div class="load" id="load3">3D hazırlanıyor…</div>
+      <div class="wh"><span class="wt">3D Avatar</span><div class="g v3" id="v3"><span class="lb">Görünüş</span><button class="sb" data-v="0">Ön</button><button class="sb" data-v="1">3/4</button><button class="sb" data-v="2">Yan</button><button class="sb" data-v="3">Arka</button><span class="vr"></span><button class="tg" id="seamTg" aria-pressed="true"><b></b>Dikişler</button><button class="tg" id="avTg" aria-pressed="true"><b></b>Manken</button></div><span class="sp"></span><div class="g st3"><span class="dot" id="sdot"></span><span id="stxt">Simülasyon</span><button class="sb" id="simTg">Duraklat</button><button class="sb" id="redress">Yeniden giydir</button></div></div>
+      <div class="w3b"><canvas id="c3" aria-label="3D manken"></canvas><div class="load" id="load3">3D hazırlanıyor…</div></div>
     </section>
     <aside class="fp" id="fp">
+      <h3>Özellikler</h3>
+      <div class="info" id="info"></div>
       <h3>Kumaş kütüphanesi</h3>
       <div class="fx">
         <div class="r"><span id="fTarget">Hedef: tüm kalıplar</span></div>
@@ -881,10 +879,10 @@ const CMD={
 const MENUS=[
  ['Dosya',[['Yeni kalıp (sıfırla)','reset'],'-',['Kalıbı kaydet (.json)','save','Ctrl+S'],['Kalıp aç…','open','Ctrl+O']]],
  ['Düzenle',[['Geri al','undo','Ctrl+Z'],['İleri al','redo','Ctrl+Y'],'-',['Seçileni sil','del','Del']]],
- ['Görünüm',[['Dikiş payı','sa','S',()=>U.showSA],['Ölçüler','dim','M',()=>U.showDim],'-',['Kalıp ayarları paneli','win:dr','',()=>U.win.dr],['2D pencere','win:w2','',()=>U.win.w2],['3D pencere','win:w3','',()=>U.win.w3],['Kumaş paneli','win:fp','',()=>U.win.fp],'-',['Ekrana sığdır','fit','F']]],
+ ['Görünüm',[['Dikiş payı','sa','S',()=>U.showSA],['Ölçüler','dim','M',()=>U.showDim],'-',['Kalıp ayarları paneli','win:dr','',()=>U.win.dr],['2D pencere','win:w2','',()=>U.win.w2],['3D pencere','win:w3','',()=>U.win.w3],['Özellikler paneli','win:fp','',()=>U.win.fp],'-',['Ekrana sığdır','fit','F']]],
  ['Araçlar',TOOLS.filter(t=>t[0]!='fit').map(t=>t[0]=='-'?'-':[t[1].replace(/ \(\w\)/,''),'tool:'+t[0],(t[1].match(/\((\w)\)/)||[])[1],()=>U.tool==t[0]]).concat(['-',['Simetrik düzenle','sym','',()=>S.P.sym]])],
  ['Yardım',[['Klavye kısayolları','keys','?']]]];
-$('#mb').insertAdjacentHTML('beforeend',MENUS.map(([n,it],i)=>`<div class="mi" data-m="${i}"><button>${n}</button><div class="dd"></div></div>`).join(''));
+$('#mb .logo').insertAdjacentHTML('afterend',MENUS.map(([n,it],i)=>`<div class="mi" data-m="${i}"><button>${n}</button><div class="dd"></div></div>`).join(''));
 function closeMenus(){const o=$$('#mb .mi.open');o.forEach(m=>m.classList.remove('open'));return o.length>0}
 function openMenu(m){closeMenus();const it=MENUS[m.dataset.m][1];m.querySelector('.dd').innerHTML=it.map(x=>x=='-'?'<hr>':`<button data-cmd="${x[1]}"><span>${x[3]&&x[3]()?'✓':''}</span><span>${x[0]}</span><kbd>${x[2]||''}</kbd></button>`).join('');m.classList.add('open')}
 $('#mb').addEventListener('click',e=>{const c=e.target.closest('[data-cmd]');if(c){closeMenus();runCmd(c.dataset.cmd);return}const m=e.target.closest('.mi');if(!m)return;m.classList.contains('open')?closeMenus():openMenu(m)});
@@ -898,8 +896,8 @@ function closeKD(){const d=document.getElementById('kd');if(d)d.remove();return!
 function showKD(){closeKD();const R=[['Seç / taşı','V'],['Nokta düzenle','A'],['Nokta ekle','N'],['Nokta sil','D'],['Kesim','C'],['Poligon parça / yama','P'],['El (kaydır)','H veya Boşluk'],['Ekrana sığdır','F'],['Dikiş payı göster / gizle','S'],['Ölçüler göster / gizle','M'],['Geri al','Ctrl+Z'],['İleri al','Ctrl+Y'],['Seçileni sil','Delete'],['Kaydet','Ctrl+S'],['Aç','Ctrl+O'],['Çizimi bitir','Enter'],['İptal','Esc'],['Kesilmiş parça seçenekleri','Sağ tık']];
  const d=document.createElement('div');d.className='kd';d.id='kd';d.innerHTML=`<div><h3>Klavye kısayolları</h3><table>${R.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table></div>`;d.onclick=e=>{if(e.target==d)closeKD()};document.body.appendChild(d)}
 $('#v3').addEventListener('click',e=>{const v=e.target.dataset.v;if(v!=null){Object.assign(R3.view,{yaw:[0,.65,PI/2,PI][v],pitch:.08,tx:0});R3.need=1}});
-$('#seamTg').onclick=e=>{R3.seams=!R3.seams;e.target.setAttribute('aria-pressed',R3.seams);sync3D()};
-$('#avTg').onclick=e=>{R3.aG.visible=!R3.aG.visible;e.target.setAttribute('aria-pressed',R3.aG.visible);R3.need=1};
+$('#seamTg').onclick=e=>{R3.seams=!R3.seams;e.currentTarget.setAttribute('aria-pressed',R3.seams);sync3D()};
+$('#avTg').onclick=e=>{R3.aG.visible=!R3.aG.visible;e.currentTarget.setAttribute('aria-pressed',R3.aG.visible);R3.need=1};
 let paused=false;$('#simTg').onclick=()=>{paused=!paused;$('#simTg').textContent=paused?'Devam':'Duraklat';if(SIM)SIM.active=!paused};
 $('#redress').onclick=()=>{const o=SIM;SIM=null;U.dirty=true;if(o)o.active=false};
 const PH=()=>innerWidth<900;
