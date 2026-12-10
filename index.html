@@ -52,6 +52,13 @@ button,input,select{font:inherit;color:inherit}
 .wh .tg[aria-pressed=true]{border-color:var(--acc);color:var(--ink);box-shadow:inset 0 0 0 1px var(--acc)}
 .wh .tg b{width:8px;height:8px;border-radius:2px;background:#555a63}.wh .tg[aria-pressed=true] b{background:var(--acc)}
 .wh .sp{flex:1;min-width:8px}
+.ds{position:fixed;inset:0;z-index:90;background:rgba(10,11,13,.78);display:grid;place-items:center;backdrop-filter:blur(3px)}
+.ds>div{background:#1c1d21;border:1px solid #3a3c44;border-radius:14px;padding:28px 30px;text-align:center;max-width:94vw}
+.ds h2{margin:0;font-size:26px;letter-spacing:-.01em}.ds p{margin:6px 0 20px;color:var(--mute)}
+.dg{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;width:min(700px,86vw)}
+.dg button{display:grid;justify-items:center;gap:10px;padding:18px 8px 14px;border:1px solid var(--line);border-radius:10px;background:var(--pan2);cursor:pointer;color:var(--ink);font-weight:600}
+.dg button:hover{border-color:var(--acc);background:#262a33}.dg svg{width:58px;height:54px;color:#cfd2d8}.dg button:hover svg{color:var(--acc)}
+.ds .dx{margin-top:16px;background:none;border:0;color:var(--mute);cursor:pointer}
 .kd{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.5);display:grid;place-items:center}
 .kd>div{background:#1c1d21;border:1px solid #3a3c44;border-radius:12px;padding:18px 22px;min-width:340px;max-height:85vh;overflow:auto}
 .kd h3{margin:0 0 10px;font-size:15px}.kd table{border-collapse:collapse;width:100%}.kd td{padding:5px 4px;border-bottom:1px solid var(--line)}.kd td:last-child{text-align:right;color:var(--acc);font-weight:600}
@@ -156,9 +163,11 @@ const SIZES=['S','M','L','XL','2XL'],CHEST=[92,98,104,110,116];
 const PRESET={
  tee:{neck:'crew',front:{L:72,nw:18,nd:9,sw:46,sd:4.5,cw:54,ad:23,hw:54},bnd:2.5,sleeve:{L:22,ch:7,bw:36,ow:33},band:{on:1,h:2,r:85},cuff:{on:0,h:6,r:85},waist:{on:0,h:6,r:90},hood:{on:0,H:36,D:25},pocket:{on:0,w:34,h:20,y:6},fab:['supr','#f1efe9']},
  sweat:{neck:'crew',front:{L:66,nw:19,nd:9,sw:52,sd:4,cw:60,ad:26,hw:56},bnd:2.5,sleeve:{L:50,ch:7.5,bw:44,ow:26},band:{on:1,h:2.5,r:85},cuff:{on:1,h:7,r:85},waist:{on:1,h:7,r:88},hood:{on:0,H:36,D:25},pocket:{on:0,w:34,h:20,y:4},fab:['ip3','#8f9296']},
+ ceket:{neck:'v',open:1,front:{L:74,nw:17,nd:18,sw:47,sd:4.5,cw:56,ad:25,hw:55},bnd:2.5,sleeve:{L:62,ch:13,bw:38,ow:28},band:{on:0,h:2.5,r:85},cuff:{on:0,h:7,r:85},waist:{on:0,h:7,r:88},hood:{on:0,H:36,D:25},pocket:{on:0,w:34,h:20,y:4},fab:['gab','#3b4150']},
+ pant:{pant:{W:84,H:102,hd:19,R:27,L:104,ph:42},wb:{on:1,h:4},fab:['gab','#5b5f68']},
  hoodie:{neck:'crew',front:{L:66,nw:20,nd:10,sw:52,sd:4,cw:60,ad:26,hw:56},bnd:3,sleeve:{L:50,ch:7.5,bw:44,ow:26},band:{on:0,h:2.5,r:85},cuff:{on:1,h:7,r:85},waist:{on:1,h:7,r:88},hood:{on:1,H:36,D:25},pocket:{on:1,w:36,h:21,y:3},fab:['polar','#2a2b2f']}
 };
-const GRADE={front:{L:1.5,nw:.5,sw:1.5,cw:3,ad:.7,hw:3},sleeve:{L:.8,ch:.2,bw:1.5,ow:.8},hood:{H:.8,D:.5},pocket:{w:1}};
+const GRADE={pant:{W:4,H:4,L:.5,ph:1},front:{L:1.5,nw:.5,sw:1.5,cw:3,ad:.7,hw:3},sleeve:{L:.8,ch:.2,bw:1.5,ow:.8},hood:{H:.8,D:.5},pocket:{w:1}};
 const FABS={
  supr:{n:'Süprem (pamuklu)',c:'#f1efe9',ks:.8,kb:.025,th:.12,ro:.93,bump:.5,tile:2.4,tex:'knit'},
  ip2:{n:'2 iplik',c:'#cfc8ba',ks:.86,kb:.06,th:.18,ro:.94,bump:.6,tile:3,tex:'knit2'},
@@ -173,11 +182,13 @@ const FABS={
  keten:{n:'Keten',c:'#d9cfbd',ks:1,kb:.14,th:.1,ro:.96,bump:.6,tile:3,tex:'linen'}
 };
 const GWT={supr:.85,ip2:1,ip3:1.1,polar:1.15,rib:.9,pike:.95,deri:1.35,denim:1.25,gab:1.1,kadife:1.2,keten:1};for(const k in GWT)FABS[k].gw=GWT[k];
-const PROT={front:['hpsR','tipR','undR','hemR','hemL','undL','tipL','hpsL','nc'],back:['hpsR','tipR','undR','hemR','hemL','undL','tipL','hpsL','nc'],sleeveL:['cap','undR','undL','cufR','cufL'],sleeveR:['cap','undR','undL','cufR','cufL'],band:['tl','tr','br','bl','bm'],cuffL:['tl','tr','br','bl'],cuffR:['tl','tr','br','bl'],waist:['tl','tr','br','bl','tm'],hoodL:['ft','tt','nb','nm','nf'],hoodR:['ft','tt','nb','nm','nf'],pocket:[]};
+const PROT={pfL:['wc','ws','hms','hmi','cr'],pfR:['wc','ws','hms','hmi','cr'],pbL:['wc','ws','hms','hmi','cr'],pbR:['wc','ws','hms','hmi','cr'],wb:['tl','tr','br','bl'],front:['hpsR','tipR','undR','hemR','hemL','undL','tipL','hpsL','nc'],back:['hpsR','tipR','undR','hemR','hemL','undL','tipL','hpsL','nc'],sleeveL:['cap','undR','undL','cufR','cufL'],sleeveR:['cap','undR','undL','cufR','cufL'],band:['tl','tr','br','bl','bm'],cuffL:['tl','tr','br','bl'],cuffR:['tl','tr','br','bl'],waist:['tl','tr','br','bl','tm'],hoodL:['ft','tt','nb','nm','nf'],hoodR:['ft','tt','nb','nm','nf'],pocket:[]};
 
 function makeP(type,size){const p=JSON.parse(JSON.stringify(PRESET[type]));
  const P={type,neck:p.neck,size,man:{sex:'m',h:178,w:75,skin:'siyah'},arm:28,q:2,sym:true,front:p.front,back:{...p.front,nd:p.bnd,link:true},sleeve:{...p.sleeve,pair:true},band:p.band,cuff:{...p.cuff,pair:true},waist:p.waist,hood:p.hood,pocket:p.pocket,fab:p.fab};
+ if(p.pant){P.pant=p.pant;P.wb=p.wb}if(p.open)P.open=1;
  gradeP(P,size-1);return P}
+function typeCuts(P){return P.open?[{id:'k0',base:'front',pts:[[0,-4],[0,P.front.L+4]],sewn:true,biye:false,bc:'#d23a2a',bw:.8}]:[]}
 function gradeP(P,k){if(!k)return;for(const s in GRADE)for(const key in GRADE[s]){if(P[s]&&key in P[s])P[s][key]=+(P[s][key]+GRADE[s][key]*k).toFixed(2);if(s=='front'&&key in P.back)P.back[key]=+(P.back[key]+GRADE[s][key]*k).toFixed(2)}}
 
 let S={P:makeP('sweat',1),E:{},CUTS:[],POLYS:[],FAB:{},OFF:{},SEAM:{},cnt:0};
@@ -227,8 +238,15 @@ function samplePath(p,K){const L=plen(p),out=[];let i=1,s=0;for(let k=0;k<K;k++)
  const l=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]),t=l?cl((d-s)/l,0,1):0;out.push([lerp(p[i-1][0],p[i][0],t),lerp(p[i-1][1],p[i][1],t)])}return out}
 const elen=(b,a,c,v)=>{const p=edgePath(b,a,c,v);return p?plen(p):0};
 
-const NAMES={front:'Ön beden',back:'Arka beden',sleeveL:'Sol kol',sleeveR:'Sağ kol',band:'Yaka ribanası',cuffL:'Sol manşet',cuffR:'Sağ manşet',waist:'Etek ribanası',hoodL:'Kapüşon sol',hoodR:'Kapüşon sağ',pocket:'Kanguru cep'};
+const NAMES={pfL:'Ön sol paça',pfR:'Ön sağ paça',pbL:'Arka sol paça',pbR:'Arka sağ paça',wb:'Bel bandı',front:'Ön beden',back:'Arka beden',sleeveL:'Sol kol',sleeveR:'Sağ kol',band:'Yaka ribanası',cuffL:'Sol manşet',cuffR:'Sağ manşet',waist:'Etek ribanası',hoodL:'Kapüşon sol',hoodR:'Kapüşon sağ',pocket:'Kanguru cep'};
+function pantDims(m,back){const W=m.W,H=m.H,x0=back?3:.8,Wd=back?W/4+.5:W/4-.5,Hd=back?H/4+1:H/4-1,ce=back?H/9:H/18,pf=back?m.ph/2+1:m.ph/2-1,xc=(Hd-ce)/2,Kn=(m.R+m.L)/2,kw=pf+2.5;return{x0,Wd,Hd,ce,pf,xc,Kn,kw,top:back?-2.5:0}}
+function genPant(m,back){const d=pantDims(m,back),R=m.R,L=Math.max(m.L,R+20),hd=Math.min(m.hd,R-3);
+ return[{id:'wc',x:d.x0,y:d.top,s:0},{id:'ws',x:d.x0+d.Wd,y:back?-.5:0,s:0},{id:'hs',x:d.Hd,y:hd,s:1},{id:'ks',x:d.xc+d.kw/2,y:d.Kn,s:0},{id:'hms',x:d.xc+d.pf/2,y:L,s:0},{id:'hmi',x:d.xc-d.pf/2,y:L,s:0},{id:'ki',x:d.xc-d.kw/2,y:d.Kn,s:0},{id:'cr',x:-d.ce,y:R,s:0},{id:'c1',x:-d.ce*.32,y:R-d.ce*.42,s:1},{id:'cl',x:back?1.4:0,y:R-d.ce*1.15,s:0}]}
 function genBases(){const P=S.P,B={},mk=(id,kind,cps,sym,x)=>B[id]=applyEdits({id,name:NAMES[id],kind,cps,sym,...x});
+ if(P.type=='pant'){const m=P.pant,f=genPant(m,0),b=genPant(m,1),mir=c=>c.map(q=>({...q,x:-q.x}));
+  mk('pfL','pant',f,0);mk('pfR','pant',mir(f),0);mk('pbL','pant',b,0);mk('pbR','pant',mir(b),0);
+  const fW=elen(B.pfL,'ws','wc'),bW=elen(B.pbL,'ws','wc'),tot=2*(fW+bW),D={pw:[fW/tot,2*fW/tot,(2*fW+bW)/tot],Lwb:tot};
+  mk('wb','wband',genRect(tot,P.wb.h),0);return{B,D}}
  mk('front','body',genBody(P.front,P.neck,0),1);mk('back','body',genBody(effBack(),'crew',1),1);
  mk('sleeveL','sleeve',genSleeve(P.sleeve),1);mk('sleeveR','sleeve',genSleeve(P.sleeve),1);
  if(P.pocket.on)mk('pocket','patch',genPocket(P),1,{host:'front'});
@@ -312,7 +330,7 @@ function mkAvatar(){const M=S.P.man,male=M.sex!='f',H0=male?178:166,W0=male?75:5
  cap(Hj,K,rt,rk,4);ell([lerp(Hj[0],K[0],.45),lerp(Hj[1],K[1],.45),2.6],[5.8*gp(.8),15*s,5.2*gp(.8)],3);ell([lerp(Hj[0],K[0],.5),lerp(Hj[1],K[1],.5),-2.6],[5.6*gp(.8),14*s,4.8*gp(.8)],3);ell([K[0],K[1]+.5,K[2]+3.8],[2.4,2.6,1.6],1.4);
  cap(K,A,rk,3.2*s,2);ell([lerp(K[0],A[0],.3),lerp(K[1],A[1],.3),-2],[4.8*gp(.6),9.5*s,4.8*gp(.6)],2.2);ell([A[0]+1.9,A[1],A[2]],[1.2,1.3,1.2],1);ell([A[0]-1.7,A[1]+.6,A[2]],[1.2,1.3,1.2],1);
  ell([A[0],floor+3.2*s,4.6*s],[4.2*s,3.1*s,11*s],2);ell([A[0],floor+3.6*s,-2*s],[3.3*s,3.4*s,3.6*s],2);ell([A[0]+.3,floor+1.9*s,13.2*s],[4.5*s,1.9*s,3.6*s],1.5);
- AV.PR=PR;
+ AV.PR=PR;Object.assign(AV,{Hj,K,A,rt,rk,ra2:3.4*s});
  // grid
  const h=1.1,BIG=40;let maxA=0,maxB=0;R.forEach(r=>{maxA=Math.max(maxA,r[1]);maxB=Math.max(maxB,r[2])});
  const TB=[-maxA,R[0][0]-4,-maxB,maxA,R[R.length-1][0]+4,maxB],bxs=PR.map(boxP);let lo=TB.slice(0,3),hi=TB.slice(3);bxs.forEach(b=>{for(let q=0;q<3;q++){lo[q]=Math.min(lo[q],b[q]);hi[q]=Math.max(hi[q],b[q+3])}});
@@ -337,11 +355,19 @@ function bodyWrap(m,x,y,s){const ax=Math.abs(x),sg=x<0?-1:1,Y=-y+1.5,cx=m.cw/2,h
 let CTX={};
 function sleeveWrap(x,y,side){const m=S.P.sleeve,b=m.bw/2,o=m.ow/2,ch=m.ch,L=Math.max(m.L,ch+5),sc=y<ch?b:lerp(b,o,cl((y-ch)/(L-ch),0,1)),t=CTX.t0+y,ang=cl(x/sc,-1.05,1.05)*PI,rA=armR(t),r=Math.max(sc/PI,rA+1.4),off=r-rA,c=Math.cos(ang),s=Math.sin(ang),{J,d,u}=AV;
  return[side*(J[0]+d[0]*t+u[0]*(off+r*c)),J[1]+d[1]*t+u[1]*(off+r*c),r*s]}
-function rawWrap(base){if(base=='front')return(x,y)=>bodyWrap(S.P.front,x,y,1);if(base=='back')return(x,y)=>{const p=bodyWrap(effBack(),x,y,-1);p[0]=-p[0];return p};
+function legAt(Y){const H=AV.Hj,K=AV.K,A=AV.A;if(Y>=H[1])return[H[0],H[2],AV.rt];if(Y>=K[1]){const t=(H[1]-Y)/(H[1]-K[1]);return[lerp(H[0],K[0],t),lerp(H[2],K[2],t),lerp(AV.rt,AV.rk,t)]}const t=cl((K[1]-Y)/(K[1]-A[1]),0,1);return[lerp(K[0],A[0],t),lerp(K[2],A[2],t),lerp(AV.rk,AV.ra2,t)]}
+function pantWrap(id){const m=S.P.pant,back=id[1]=='b',sg=id.endsWith('L')?1:-1,zs=back?-1:1,d=pantDims(m,back),R=m.R,L=Math.max(m.L,R+20),hd=Math.min(m.hd,R-3),Yw=-35*AV.s;
+ const xs=y=>y<hd?lerp(d.x0+d.Wd,d.Hd,sm(0,hd,y)):d.Hd;
+ const torso=(u,y)=>{const Y=Yw-y,[a,b]=AB(Y),A=a+2.4,Bz=b+2.4;if(u>=0){const f=cl(u/xs(y),0,1.15)*PI/2;return[sg*A*Math.sin(f),Y,zs*Bz*Math.cos(f)]}const t=cl(-u/d.ce,0,1);return[sg*.6,Y-t*2.5,zs*Bz*(1-.8*t)]};
+ const leg=(u,y)=>{const Y=Yw-Math.max(y,R),c=legAt(Y),yy=Math.max(y,R),xi=yy<d.Kn?lerp(-d.ce,d.xc-d.kw/2,(yy-R)/(d.Kn-R)):lerp(d.xc-d.kw/2,d.xc-d.pf/2,(yy-d.Kn)/(L-d.Kn)),xo=yy<d.Kn?lerp(d.Hd,d.xc+d.kw/2,cl((yy-hd)/(d.Kn-hd),0,1)):lerp(d.xc+d.kw/2,d.xc+d.pf/2,(yy-d.Kn)/(L-d.Kn)),
+  t=cl((u-xi)/Math.max(1,xo-xi),0,1),th=-PI/2+t*PI,r=Math.max(c[2]+2.4,(xo-xi)/PI);return[sg*(c[0]+r*Math.sin(th)),Yw-y,c[1]+zs*r*Math.cos(th)]};
+ return(x,y)=>{const u=sg>0?x:-x;if(y<R-6)return torso(u,y);if(y>=R)return leg(u,y);const w=sm(R-6,R,y),a=torso(u,y),b=leg(u,y);return[lerp(a[0],b[0],w),lerp(a[1],b[1],w),lerp(a[2],b[2],w)]}}
+function rawWrap(base){if(/^p[fb][LR]$/.test(base))return pantWrap(base);if(base=='front')return(x,y)=>bodyWrap(S.P.front,x,y,1);if(base=='back')return(x,y)=>{const p=bodyWrap(effBack(),x,y,-1);p[0]=-p[0];return p};
  if(base=='sleeveL')return(x,y)=>sleeveWrap(x,y,1);if(base=='sleeveR')return(x,y)=>sleeveWrap(x,y,-1);return null}
 function edgeMap(B,segs){const P=[],F=[];for(const s of segs){const p=edgePath(B[s.p],s.from,s.to,s.via);if(!p)continue;const w=rawWrap(s.p),q=samplePath(subPath(p,s.t0||0,s.t1??1),40);q.forEach((v,i)=>{P.push(w(v[0],v[1]));F.push(lerp(s.f0,s.f1,i/39))})}
  return u=>{if(!P.length)return[0,0,0];let i=0;while(i<F.length-2&&F[i+1]<u)i++;const t=F[i+1]>F[i]?cl((u-F[i])/(F[i+1]-F[i]),0,1):0;return[lerp(P[i][0],P[i+1][0],t),lerp(P[i][1],P[i+1][1],t),lerp(P[i][2],P[i+1][2],t)]}}
 function wrapFor(id,B,D){const r=rawWrap(id);if(r)return r;const P=S.P;
+ if(id=='wb'){const w=D.pw,Yw=-35*AV.s;return(x,y)=>{const t=cl(x/D.Lwb,0,1),ph=t<w[0]?t/w[0]*.25:t<w[1]?.25+(t-w[0])/(w[1]-w[0])*.25:t<w[2]?.5+(t-w[1])/(w[2]-w[1])*.25:.75+(t-w[2])/(1-w[2])*.25,f=ph*2*PI,Y=Yw+(P.wb.h-y),[a,b]=AB(Y);return[(a+1.3)*Math.cos(f),Y,(b+1.3)*Math.sin(f)]}}
  if(id=='band'){const m=edgeMap(B,[{p:'front',from:'hpsL',to:'hpsR',f0:0,f1:D.ff},{p:'back',from:'hpsL',to:'hpsR',f0:D.ff,f1:1}]);return(x,y)=>{const q=m(x/D.Lb),v=P.band.h-y;return[q[0]*1.04,q[1]+v*.9,q[2]*1.04]}}
  if(id=='cuffL'||id=='cuffR'){const sd=id=='cuffL'?'sleeveL':'sleeveR',sg=id=='cuffL'?1:-1,m=edgeMap(B,[{p:sd,from:'cufR',to:'cufL',f0:0,f1:1}]);return(x,y)=>{const q=m(x/D.Lc);return[q[0]+sg*AV.d[0]*y,q[1]+AV.d[1]*y,q[2]]}}
  if(id=='waist'){const m=edgeMap(B,[{p:'front',from:'hemL',to:'hemR',f0:0,f1:D.fh},{p:'back',from:'hemL',to:'hemR',f0:D.fh,f1:1}]);return(x,y)=>{const q=m(x/D.Lw);return[q[0]*.98,q[1]-y,q[2]*.98]}}
@@ -349,6 +375,9 @@ function wrapFor(id,B,D){const r=rawWrap(id);if(r)return r;const P=S.P;
   return(x,y)=>{const q=m(cl(Math.abs(x)/D.Bn,0,1)),hg=Math.max(0,P.hood.H-y);return[q[0]+sg*Math.min(hg,14)*.45,q[1]+hg,q[2]-hg*.12]}}
  return null}
 function seamDefs(B,D){const L=[],e=(p,from,to,via,t0=0,t1=1)=>({p,from,to,via,t0,t1}),add=(a,b,g)=>{if(B[a.p]&&B[b.p])L.push([a,b,g])};
+ if(B.pfL){for(const q of['L','R']){add(e('pf'+q,'ws','hms','hs'),e('pb'+q,'ws','hms','hs'),'pyan');add(e('pf'+q,'cr','hmi','ki'),e('pb'+q,'cr','hmi','ki'),'pic')}
+  add(e('pfL','wc','cr','cl'),e('pfR','wc','cr','cl'),'ponag');add(e('pbL','wc','cr','cl'),e('pbR','wc','cr','cl'),'parkag');const w=D.pw;
+  add(e('wb','bl','br',0,0,w[0]),e('pfL','ws','wc'),'pbel');add(e('wb','bl','br',0,w[0],w[1]),e('pfR','wc','ws'),'pbel');add(e('wb','bl','br',0,w[1],w[2]),e('pbR','ws','wc'),'pbel');add(e('wb','bl','br',0,w[2],1),e('pbL','wc','ws'),'pbel');add(e('wb','tl','bl'),e('wb','tr','br'),'wbuc');return L}
  add(e('front','hpsR','tipR'),e('back','hpsL','tipL'),'sh');add(e('front','hpsL','tipL'),e('back','hpsR','tipR'),'sh');
  add(e('front','undR','hemR'),e('back','undL','hemL'),'yan');add(e('front','undL','hemL'),e('back','undR','hemR'),'yan');
  add(e('front','tipR','undR'),e('sleeveL','cap','undR'),'kol');add(e('back','tipL','undL'),e('sleeveL','cap','undL'),'kol');
@@ -365,13 +394,13 @@ function freeDefs(B){const L=[],e=(p,from,to,via)=>({p,from,to,via,t0:0,t1:1}),a
  if(!B.cuffL){add(e('sleeveL','cufR','cufL'),'kolagz');add(e('sleeveR','cufR','cufL'),'kolagz')}
  if(!B.band&&!B.hoodL){add(e('front','hpsL','hpsR'),'yakaagz');add(e('back','hpsL','hpsR'),'yakaagz')}
  add(e('band','tl','tr'),'ribust');add(e('cuffL','bl','br'),'ribust');add(e('cuffR','bl','br'),'ribust');add(e('waist','bl','br'),'ribust');
- add(e('hoodL','ft','nf'),'kapon');add(e('hoodR','ft','nf'),'kapon');add({p:'pocket',all:1},'cep');return L}
+ add(e('hoodL','ft','nf'),'kapon');add(e('hoodR','ft','nf'),'kapon');add({p:'pocket',all:1},'cep');for(const q of['pfL','pfR','pbL','pbR'])add(e(q,'hms','hmi'),'paca');add(e('wb','tl','tr'),'belust');return L}
 /* ---- seam types ---- */
 const STY={duz:{n:'Düz dikiş (301)',sa:1,sl:2.5,L:[]},overlok:{n:'Overlok (504/514)',sa:.8,sl:3,L:[]},flatlok:{n:'Flatlok (607)',sa:.4,sl:3,L:[{o:.12,b:1},{o:.34,b:1},{z:.34,ph:0,c2:1},{z:.34,ph:1,c2:1}]},cima:{n:'Çıma',sa:1,sl:3,L:[{o:.6}]},cift:{n:'Çift çıma',sa:1,sl:3,L:[{o:.2},{o:.8}]},recme:{n:'Reçme (406)',sa:1,sl:3,L:[{o:.3},{o:.94}]},zigzag:{n:'Zikzak',sa:.8,sl:2,L:[{z:.45,c2:1}]},recme2:{n:'Reçme 3 iğne (406)',sa:1,sl:3,L:[{o:.25},{o:.57},{o:.89},{z:.89,ph:0,c2:1,w:.25}]},ayrik:{n:'Dikilmez (ayrık)',sa:1,sl:3,L:[]}};
 const FTY={recme:{n:'Kıvırıp reçme',sa:2.5,sl:3,L:[{o:1.6},{o:2.24}]},cima:{n:'Kıvırıp çıma',sa:2,sl:3,L:[{o:1.4}]},kenar:{n:'Kenar çıması',sa:1,sl:3,L:[{o:.3}]},overlok:{n:'Overlok (açık)',sa:0,sl:3,L:[]},ham:{n:'Ham kesim',sa:0,sl:3,L:[]}};
-const SGN={sh:'Omuz',yan:'Yan',kol:'Kol takma',kalti:'Kol altı',yaka:'Yaka ribanası takma',ribuc:'Ribana uç birleşimi',manset:'Manşet takma',etekrib:'Etek ribanası takma',kapyaka:'Kapüşon yaka',kaport:'Kapüşon orta',etek:'Etek ucu',kolagz:'Kol ağzı',yakaagz:'Yaka kenarı',ribust:'Ribana katlı kenar',kapon:'Kapüşon ön kenarı',cep:'Cep kenarı'};
-const FREE=new Set(['etek','kolagz','yakaagz','ribust','kapon','cep']),isFree=g=>FREE.has(g)||g.startsWith('yama:');
-const SDEF={sh:'overlok',yan:'overlok',kol:'overlok',kalti:'overlok',yaka:'recme',ribuc:'duz',manset:'overlok',etekrib:'overlok',kapyaka:'overlok',kaport:'cift',etek:'recme',kolagz:'recme',yakaagz:'recme',ribust:'ham',kapon:'kenar',cep:'kenar'};
+const SGN={pyan:'Yan dikiş',pic:'İç paça',ponag:'Ön ağ',parkag:'Arka ağ',pbel:'Bel bandı takma',wbuc:'Bel bandı ucu',paca:'Paça ucu',belust:'Bel bandı üstü',sh:'Omuz',yan:'Yan',kol:'Kol takma',kalti:'Kol altı',yaka:'Yaka ribanası takma',ribuc:'Ribana uç birleşimi',manset:'Manşet takma',etekrib:'Etek ribanası takma',kapyaka:'Kapüşon yaka',kaport:'Kapüşon orta',etek:'Etek ucu',kolagz:'Kol ağzı',yakaagz:'Yaka kenarı',ribust:'Ribana katlı kenar',kapon:'Kapüşon ön kenarı',cep:'Cep kenarı'};
+const FREE=new Set(['paca','belust','etek','kolagz','yakaagz','ribust','kapon','cep']),isFree=g=>FREE.has(g)||g.startsWith('yama:');
+const SDEF={pyan:'overlok',pic:'overlok',ponag:'cift',parkag:'cift',pbel:'cima',wbuc:'duz',paca:'cima',belust:'kenar',sh:'overlok',yan:'overlok',kol:'overlok',kalti:'overlok',yaka:'recme',ribuc:'duz',manset:'overlok',etekrib:'overlok',kapyaka:'overlok',kaport:'cift',etek:'recme',kolagz:'recme',yakaagz:'recme',ribust:'ham',kapon:'kenar',cep:'kenar'};
 function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const t=f<0?0:255,q=Math.abs(f);r=Math.round(r+(t-r)*q);g=Math.round(g+(t-g)*q);b=Math.round(b+(t-b)*q);return'#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)}
 function threadDef(){const c=S.P.fab[1],n=parseInt(c.slice(1),16),l=((n>>16)*.3+(n>>8&255)*.59+(n&255)*.11)/255;return shade(c,l>.5?-.28:.3)}
 function seamOf(g){const ct=g.startsWith('cut:')&&S.CUTS.find(q=>'cut:'+q.id==g),base=ct?(ct.sewn===false?'ayrik':'cima'):g.startsWith('yama:')?'kenar':(SDEF[g]||'overlok'),u=(S.SEAM||{})[g]||{},T0=isFree(g)?FTY:STY,t=T0[u.t]?u.t:base,T=T0[t];
@@ -433,7 +462,7 @@ let MODEL=null,SIM=null;
 function lightBuild(){const{B,D}=genBases();MODEL={B,D,pieces:finalPieces(B)};seamGeo();MODEL.lines=stitchLines();MODEL.shift={};for(const pc of MODEL.pieces){const ms=[...pc.id.matchAll(/\.(k\d+)([ab])/g)];if(!ms.length)continue;let cx=0,cy=0;pc.poly.forEach(q=>{cx+=q.x;cy+=q.y});cx/=pc.poly.length;cy/=pc.poly.length;let dx=0,dy=0;for(const m of ms){const ct=S.CUTS.find(c=>c.id==m[1]);if(!ct)continue;const a=ct.pts[0],b=ct.pts[ct.pts.length-1],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/l,ny=(b[0]-a[0])/l,sg=((cx-a[0])*nx+(cy-a[1])*ny)>0?1:-1;dx+=nx*sg*4;dy+=ny*sg*4}MODEL.shift[pc.id]=[dx,dy]}MODEL.allow={};if(U.showSA)for(const pc of MODEL.pieces)if(pc.kind!='free')MODEL.allow[pc.id]=allowance(pc);renderSeamList()}
 function rebuild(){
  ensureAvatar();if(!MODEL)lightBuild();const{B,D,pieces}=MODEL;
- const tip=bodyWrap(S.P.front,S.P.front.sw/2,S.P.front.sd,1);CTX.t0=Math.max(-3,(tip[0]-AV.J[0])*AV.d[0]+(tip[1]-AV.J[1])*AV.d[1]);
+ const tip=S.P.front?bodyWrap(S.P.front,S.P.front.sw/2,S.P.front.sd,1):AV.J;CTX.t0=Math.max(-3,(tip[0]-AV.J[0])*AV.d[0]+(tip[1]-AV.J[1])*AV.d[1]);
  if(!window.Delaunator)return;
  const h=S.P.q,old=SIM,PC=[];let N=0;
  for(const pc of pieces){if(pc.kind=='free')continue;if(pc.kind=='patch'&&!B[pc.host]&&!MODEL.B[pc.host])continue;const m=meshPiece(pc.poly,pc.kind=='patch'?Math.min(h,1.6):h);if(!m||!m.tris.length)continue;PC.push({pc,m,o:N});N+=m.xy.length}
@@ -448,7 +477,7 @@ function rebuild(){
    const q=w?w(x,y):[0,0,0];wr[g*3]=q[0];wr[g*3+1]=q[1];wr[g*3+2]=q[2];let p=q;
    const H=OH[pc.base];if(H){let best=-1,bd=9;const ix=Math.floor(x/3),iy=Math.floor(y/3);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=H[(ix+a)+','+(iy+b)];if(L)for(const i of L){const d=(old.xy[i*2]-x)**2+(old.xy[i*2+1]-y)**2;if(d<bd){bd=d;best=i}}}
     if(best>=0){carried++;p=[old.pos[best*3]+q[0]-old.wr[best*3],old.pos[best*3+1]+q[1]-old.wr[best*3+1],old.pos[best*3+2]+q[2]-old.wr[best*3+2]]}}
-   pos[g*3]=p[0];pos[g*3+1]=p[1];pos[g*3+2]=p[2]}}
+   if(pc.kind=='wband'){kin[g]=1;p=q}pos[g*3]=p[0];pos[g*3+1]=p[1];pos[g*3+2]=p[2]}}
  // outward winding per piece
  for(const{pc,m,o}of PC){const T=m.tris,b=pc.kind=='patch'?pc.host:pc.base,arm=/^(sleeve|cuff)/.test(b),sg=/L$/.test(b)?1:-1,J=[sg*AV.J[0],AV.J[1]],dd=[sg*AV.d[0],AV.d[1]];let acc=0;
   for(let t=0;t<T.length;t+=3){const a=(o+T[t])*3,bq=(o+T[t+1])*3,c=(o+T[t+2])*3,ux=pos[bq]-pos[a],uy=pos[bq+1]-pos[a+1],uz=pos[bq+2]-pos[a+2],vx=pos[c]-pos[a],vy=pos[c+1]-pos[a+1],vz=pos[c+2]-pos[a+2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,cx=(pos[a]+pos[bq]+pos[c])/3,cy=(pos[a+1]+pos[bq+1]+pos[c+1])/3,cz=(pos[a+2]+pos[bq+2]+pos[c+2])/3;
@@ -456,7 +485,7 @@ function rebuild(){
   if(acc<0)for(let t=0;t<T.length;t+=3){const x=T[t+1];T[t+1]=T[t+2];T[t+2]=x}}
  // constraints
  const ci=[],rest=[],stf=[],lim=[],gw=new Float32Array(N).fill(1),gat=(b,x,y)=>{for(const t of(MODEL.TP[b]||[]))if(t.gat<100&&distPoly(t.pts,x,y,.6)<.6)return t.gat;return 100};
- for(const{pc,m,o}of PC){if(pc.kind=='patch')continue;const fb=FABS[fabOf(pc)[0]],E=new Map(),T=m.tris,ek=(a,b)=>a<b?a*1e6+b:b*1e6+a,nb=m.nb;for(let j=0;j<m.xy.length;j++)gw[o+j]=fb.gw||1;
+ for(const{pc,m,o}of PC){if(pc.kind=='patch'||pc.kind=='wband')continue;const fb=FABS[fabOf(pc)[0]],E=new Map(),T=m.tris,ek=(a,b)=>a<b?a*1e6+b:b*1e6+a,nb=m.nb;for(let j=0;j<m.xy.length;j++)gw[o+j]=fb.gw||1;
   for(let t=0;t<T.length;t+=3)for(let k=0;k<3;k++){const a=T[t+k],b=T[t+(k+1)%3],c=T[t+(k+2)%3],K=ek(a,b);if(!E.has(K))E.set(K,[a,b,[]]);E.get(K)[2].push(c)}
   const d2=(a,b)=>Math.hypot(m.xy[a][0]-m.xy[b][0],m.xy[a][1]-m.xy[b][1]);
   const L0=fb.ks>=1?1.05:fb.ks>=.85?1.12:0;
@@ -489,7 +518,8 @@ function rebuild(){
  const loc=(b,x,y)=>{const Lm=TL[b];if(!Lm)return null;const a=Lm.get(Math.floor(x/4)*10007+Math.floor(y/4));if(!a)return null;for(const r of a){const d=(r[6]-r[8])*(r[3]-r[7])+(r[7]-r[5])*(r[4]-r[8]);if(Math.abs(d)<1e-9)continue;const wa=((r[6]-r[8])*(x-r[7])+(r[7]-r[5])*(y-r[8]))/d,wb=((r[8]-r[4])*(x-r[7])+(r[3]-r[7])*(y-r[8]))/d,wc=1-wa-wb;if(wa>-.02&&wb>-.02&&wc>-.02)return[r[0],r[1],r[2],wa,wb,wc]}return null};
  const STG={};for(const ln of stitchLines()){const P=ln.P;if(P.length<2)continue;const segs=[];if(ln.zig){for(let i=1;i<P.length;i++)segs.push([P[i-1],P[i]])}else{const cum=[0];for(let i=1;i<P.length;i++)cum.push(cum[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));const tot=cum[cum.length-1],st=Math.max(.2,ln.sl),gp=st*.5;let i=1;const at=d=>{while(i<P.length-1&&cum[i]<d)i++;const l=cum[i]-cum[i-1],t=l?cl((d-cum[i-1])/l,0,1):0;return[lerp(P[i-1][0],P[i][0],t),lerp(P[i-1][1],P[i][1],t)]};for(let d=gp*.5;d+st<=tot;d+=st+gp){const a=at(d),b=at(d+st);segs.push([a,b])}}
   const G=STG[ln.col]=STG[ln.col]||{K:[],W:[]};for(const[a,b]of segs){const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,nx=-dy/l*(ln.zig?.045:.07),ny=dx/l*(ln.zig?.045:.07),cs=[[a[0]+nx,a[1]+ny],[a[0]-nx,a[1]-ny],[b[0]+nx,b[1]+ny],[b[0]-nx,b[1]-ny]].map(c=>loc(ln.base,c[0],c[1]));if(cs.some(c=>!c))continue;for(const c of cs){G.K.push(c[0],c[1],c[2]);G.W.push(c[3],c[4],c[5])}}}
- SIM={N,pos,prv,vel,wr,mar,xy,bas,kin,SA:Int32Array.from(SA),SB:Int32Array.from(SB),SC:Int32Array.from(SC),STt:Float32Array.from(STt),basI,clu,gw,lim:Float32Array.from(lim),sr:Math.max(.9,h*.55),STG,ci:Int32Array.from(ci),rest:Float32Array.from(rest),stf:Float32Array.from(stf),sw:Int32Array.from(sw),PC,CS,KIN:Int32Array.from(KIN),KW:Float32Array.from(KW),hit:new Uint8Array(N),still:0,active:true};
+ const pinI=[];for(const{pc,m,o}of PC)if(pc.kind=='wband')for(let j=0;j<m.xy.length;j++)pinI.push(o+j);
+ SIM={pinI:Int32Array.from(pinI),pinP:Float32Array.from(pinI.flatMap(i=>[pos[i*3],pos[i*3+1],pos[i*3+2]])),N,pos,prv,vel,wr,mar,xy,bas,kin,SA:Int32Array.from(SA),SB:Int32Array.from(SB),SC:Int32Array.from(SC),STt:Float32Array.from(STt),basI,clu,gw,lim:Float32Array.from(lim),sr:Math.max(.9,h*.55),STG,ci:Int32Array.from(ci),rest:Float32Array.from(rest),stf:Float32Array.from(stf),sw:Int32Array.from(sw),PC,CS,KIN:Int32Array.from(KIN),KW:Float32Array.from(KW),hit:new Uint8Array(N),still:0,active:true};
  const fresh=real?carried/real<.75:true;
  if(fresh)SIM.vel.fill(0);
  updateKin();for(let i=0;i<(fresh?140:6);i++)step(1/120,fresh?8:10);
@@ -500,12 +530,13 @@ function step(dt,iters){const s=SIM;if(!s||!s.N)return 0;const{N,pos,prv,vel,ci,
  const M=ci.length>>1,Q=sw.length>>1;
  for(let it=0;it<iters;it++){
   for(let c=0;c<M;c++){const a=ci[c*2]*3,b=ci[c*2+1]*3,dx=pos[b]-pos[a],dy=pos[b+1]-pos[a+1],dz=pos[b+2]-pos[a+2],d=Math.sqrt(dx*dx+dy*dy+dz*dz);if(d<1e-7)continue;let r=rest[c],k=stf[c];if(d<r)k*=.5;const f=(d-r)/d*k*.5;pos[a]+=dx*f;pos[a+1]+=dy*f;pos[a+2]+=dz*f;pos[b]-=dx*f;pos[b+1]-=dy*f;pos[b+2]-=dz*f}
-  sewPass(.9);
+  sewPass(.9);pinFix();
   if(it%2||it==iters-1)for(let i=0;i<N;i++)if(!kin[i])hit[i]=collide(pos,i*3,mar[i])}
  for(let c=0;c<M;c++){const L=lim[c];if(!L)continue;const a=ci[c*2]*3,b=ci[c*2+1]*3,dx=pos[b]-pos[a],dy=pos[b+1]-pos[a+1],dz=pos[b+2]-pos[a+2],d=Math.sqrt(dx*dx+dy*dy+dz*dz),mx=rest[c]*L;if(d>mx){const f=(d-mx)/d*.5;pos[a]+=dx*f;pos[a+1]+=dy*f;pos[a+2]+=dz*f;pos[b]-=dx*f;pos[b+1]-=dy*f;pos[b+2]-=dz*f}}
- if(s.sr)selfCollide();sewPass(1);sewPass(1);
+ if(s.sr)selfCollide();sewPass(1);sewPass(1);pinFix();
  let mx=0;for(let i=0;i<N;i++){if(kin[i])continue;const j=i*3;let vx=(pos[j]-prv[j])/dt,vy=(pos[j+1]-prv[j+1])/dt,vz=(pos[j+2]-prv[j+2])/dt;if(hit[i]){vx*=.55;vy*=.55;vz*=.55}vel[j]=vx;vel[j+1]=vy;vel[j+2]=vz;mx=Math.max(mx,Math.abs(vx)+Math.abs(vy)+Math.abs(vz))}
  return mx*dt}
+function pinFix(){const s=SIM,I=s.pinI,Pp=s.pinP,P=s.pos;if(!I||!I.length)return;for(let k=0;k<I.length;k++){const i=I[k]*3;P[i]=Pp[k*3];P[i+1]=Pp[k*3+1];P[i+2]=Pp[k*3+2]}}
 function sewPass(k){const{pos,SA,SB,SC,STt}=SIM;for(let c=0;c<SA.length;c++){const a=SA[c]*3,b=SB[c]*3,e=SC[c]*3,t=STt[c],u=1-t,tx=pos[b]*u+pos[e]*t-pos[a],ty=pos[b+1]*u+pos[e+1]*t-pos[a+1],tz=pos[b+2]*u+pos[e+2]*t-pos[a+2],l=k/(1+u*u+t*t);
  pos[a]+=tx*l;pos[a+1]+=ty*l;pos[a+2]+=tz*l;pos[b]-=tx*l*u;pos[b+1]-=ty*l*u;pos[b+2]-=tz*l*u;pos[e]-=tx*l*t;pos[e+1]-=ty*l*t;pos[e+2]-=tz*l*t}}
 function selfCollide(){const s=SIM,{N,pos,basI,xy,clu,kin}=s,r=s.sr,r2=r*r,inv=1/r,TS=s.HT||(s.HT=new Int32Array(32768)),NX=s.HN&&s.HN.length==N?s.HN:(s.HN=new Int32Array(N)),ex=(1.35*r)**2;TS.fill(-1);
@@ -595,7 +626,7 @@ const pcSh=pc=>(MODEL&&MODEL.shift&&MODEL.shift[pc.id])||[0,0];
 function shAt(base,x,y){if(!MODEL||!MODEL.shift)return[0,0];let best=null,bd=1e9;for(const pc of MODEL.pieces){if(pc.base!=base||!MODEL.shift[pc.id])continue;if(inside(pc.poly,x,y))return MODEL.shift[pc.id];const P=pc.poly;for(let i=0;i<P.length;i+=2){const d=(P[i].x-x)**2+(P[i].y-y)**2;if(d<bd){bd=d;best=MODEL.shift[pc.id]}}}return best||[0,0]}
 const add2=(a,b)=>[a[0]+b[0],a[1]+b[1]];
 function baseOff(b){const B=MODEL.B;if(B[b])return offOf(B[b].kind=='patch'?B[b].host:b);const pg=S.POLYS.find(p=>p.id==b);return pg&&pg.host&&B[pg.host]?offOf(pg.host):[0,0]}
-function layout(){U.lay={};if(!MODEL)return;const B=MODEL.B,row1=['front','back','sleeveL','sleeveR','hoodL','hoodR'],row2=['band','cuffL','cuffR','waist'];let x=0,ymax=0;
+function layout(){U.lay={};if(!MODEL)return;const B=MODEL.B,row1=['front','back','sleeveL','sleeveR','hoodL','hoodR','pfR','pfL','pbL','pbR'],row2=['band','cuffL','cuffR','waist','wb'];let x=0,ymax=0;
  const bb=b=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;b.out.forEach(p=>{x0=Math.min(x0,p.x);y0=Math.min(y0,p.y);x1=Math.max(x1,p.x);y1=Math.max(y1,p.y)});return[x0,y0,x1,y1]};
  for(const id of row1){if(!B[id])continue;const[x0,y0,x1,y1]=bb(B[id]);U.lay[id]=[x-x0,-y0];x+=x1-x0+14;ymax=Math.max(ymax,y1-y0)}
  x=0;const y2=ymax+18;for(const id of row2){if(!B[id])continue;const[x0,y0,x1]=bb(B[id]);U.lay[id]=[x-x0,y2-y0];x+=x1-x0+12}
@@ -627,9 +658,10 @@ function draw2D(){if(!MODEL)return;const v=U.v2,z=v.z,px=1/z,B=MODEL.B,sel=U.sel
  // main dimensions
  if(U.showDim)for(const id in B){const sb=B[id],o0=offOf(sb.kind=='patch'?sb.host:id),P=k=>sb.cps.find(q=>q.id==k),act=sel&&sel.base==id;let x1=-1e9,y1=-1e9,x0=1e9,y0=1e9;sb.out.forEach(q=>{x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);y0=Math.min(y0,q.y);y1=Math.max(y1,q.y)});
   const D=[],hz=(a,b,lab,dy)=>{const A=P(a),Bq=P(b);if(A&&Bq)D.push({h:1,a:[A.x,A.y],b:[Bq.x,Bq.y],v:Math.abs(Bq.x-A.x),lab,off:dy})},vt=(a,b,lab,x)=>{const A=P(a),Bq=P(b);if(A&&Bq)D.push({h:0,a:[x,A.y],b:[x,Bq.y],v:Math.abs(Bq.y-A.y),lab})};
-  if(sb.kind=='body'){hz('tipL','tipR','Omuz',y0-3.5);hz('undL','undR','Göğüs',0);hz('hemL','hemR','Etek',y1+3.5);vt('hpsR','hemR','Boy',x1+4)}
+  if(sb.kind=='body'){hz('tipL','tipR','Omuz',y0-3.5);hz('undL','undR','Göğüs',0);hz('hemL','hemR','Etek',y1+3.5);vt('hpsR','hemR','Boy',x1+4);vt('tipL','undL','Kol oyuntusu',x0-4)}
+  else if(sb.kind=='pant'){hz('wc','ws','Bel',y0-3);hz('hmi','hms','Paça',y1+3);vt('wc','cr','Ağ',x0-4);vt('ws','hms','Boy',x1+4)}
   else if(sb.kind=='sleeve'){hz('undL','undR','Pazı',0);hz('cufL','cufR','Kol ağzı',y1+3.5);vt('cap','cufR','Kol boyu',x1+4);vt('cap','undL','Kol evi',x0-4)}
-  else if(['band','cuff','waist'].includes(sb.kind)){hz('bl','br','Boy',y1+2.8);vt('tl','bl','En',x0-3)}
+  else if(['band','cuff','waist','wband'].includes(sb.kind)){hz('bl','br','Boy',y1+2.8);vt('tl','bl','En',x0-3)}
   else if(sb.kind=='hood'){vt('tt','nb','Yükseklik',Math.max(x1,0)+4);hz('ft','tb','Derinlik',y0-3)}
   else if(sb.kind=='patch'){hz('btL','btR','Genişlik',y1+3);vt('tpR','btR','Yükseklik',x1+3)}
   for(const d of D){const yy=d.h?(d.off||d.a[1]):0,a=d.h?[d.a[0],yy]:d.a,b=d.h?[d.b[0],yy]:d.b,mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,o=add2(o0,shAt(id,(d.a[0]+d.b[0])/2,(d.a[1]+d.b[1])/2)),c=act?'#1f6fff':'#2f5fb8',t=3*px,ax=a[0]+o[0],ay=a[1]+o[1],bx=b[0]+o[0],by=b[1]+o[1];
@@ -816,12 +848,14 @@ const SEC=[
  ['waist','Etek ribanası',[['h','Yükseklik',2,16],['r','Boy oranı %',60,110]]],
  ['hood','Kapüşon',[['H','Yükseklik',25,50],['D','Derinlik',18,36]]],
  ['pocket','Kanguru cep',[['w','Genişlik',20,50],['h','Yükseklik',12,32],['y','Etekten yukarı',0,20]]]];
+const PSEC=[['pant','Pantolon',[['W','Bel çevresi',50,150],['H','Kalça çevresi',70,170],['hd','Kalça düşüklüğü (belden)',12,28],['R','Ağ yüksekliği (belden)',18,42],['L','Boy (belden paçaya)',30,125],['ph','Paça çevresi',24,80]]],['wb','Bel bandı',[['h','Yükseklik',2,8]]]];
+const TYPES=[['tee','Tişört'],['sweat','Sweatshirt'],['hoodie','Hoodie'],['ceket','Ceket'],['pant','Pantolon']];
 const CHEV='<svg class="chev" viewBox="0 0 24 24" width="14" height="14"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
 function renderDrafter(){const P=S.P,fd=id=>U.fold[id]?'fold':'';let h=`
  <div class="sec ${fd('pat')}" data-sec="pat"><div class="sh" data-fold="pat">${CHEV}<span class="t">Kalıp</span></div><div class="rows">
- <div class="row"><label class="nl">Kalıp tipi</label><select class="f" data-g="type"><option value="tee">Tişört</option><option value="sweat">Sweatshirt</option><option value="hoodie">Hoodie</option></select></div>
- <div class="row"><label class="nl">Kol tipi</label><select class="f" disabled><option>Takma kol (set-in)</option></select></div>
- <div class="row"><label class="nl">Yaka şekli</label><select class="f" data-g="neck"><option value="crew">Bisiklet yaka</option><option value="v">V yaka</option></select></div>
+ <div class="row"><label class="nl">Kalıp tipi</label><select class="f" data-g="type">${TYPES.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></div>
+ ${P.type=='pant'?'':`<div class="row"><label class="nl">Kol tipi</label><select class="f" disabled><option>Takma kol (set-in)</option></select></div>
+ <div class="row"><label class="nl">Yaka şekli</label><select class="f" data-g="neck"><option value="crew">Bisiklet yaka</option><option value="v">V yaka</option></select></div>`}
  <div class="row"><label class="nl">Kalıp bedeni</label><select class="f" data-g="size">${SIZES.map((s,i)=>`<option value="${i}">${s}</option>`).join('')}</select></div>
  <div class="row"><label class="nl">Simülasyon kalitesi</label><select class="f" data-g="q"><option value="3">Hızlı (3 cm)</option><option value="2">Normal (2 cm)</option><option value="1.5">İnce (1,5 cm)</option><option value="1.2">Çok ince (1,2 cm)</option></select></div></div></div>
  <div class="sec ${fd('man')}" data-sec="man"><div class="sh" data-fold="man">${CHEV}<span class="t">Manken</span></div><div class="rows">
@@ -831,7 +865,7 @@ function renderDrafter(){const P=S.P,fd=id=>U.fold[id]?'fold':'';let h=`
  <div class="row"><label class="nl">Görünüm</label><select class="f" data-g="skin"><option value="siyah">Siyah parlak manken</option><option value="manken">Beyaz mat manken</option><option value="gri">Gri manken</option><option value="ten">Açık ten</option><option value="esmer">Esmer ten</option></select></div>
  <div class="row"><label class="nl">Kol açısı (°)</label><input class="f" type="number" data-g="arm" min="20" max="70" step="1"></div></div><div class="ro" id="ro-man"></div></div>
  <div class="sec ${fd('seam')}" data-sec="seam"><div class="sh" data-fold="seam">${CHEV}<span class="t">Dikişler</span></div><div class="rows"><div id="seamList"></div><div class="ro" style="border:0">Ada tıkla: 2D'de seçilir, pay, adım, iplik rengi ve büzgü oradan ayarlanır.</div></div></div>`;
- for(const[id,name,F]of SEC){const sw=['band','cuff','waist','hood','pocket'].includes(id),on=!sw||P[id].on;
+ for(const[id,name,F]of(P.type=='pant'?PSEC:SEC)){const sw=['band','cuff','waist','hood','pocket'].includes(id),on=!sw||P[id].on;
   h+=`<div class="sec ${on?'':'off'} ${fd(id)}" data-sec="${id}"><div class="sh" data-fold="${id}">${CHEV}${sw?`<button class="eye" data-eye="${id}" aria-pressed="${!!on}" aria-label="${name} aç/kapat">${EYE}</button>`:''}<span class="t">${name}</span>${id=='back'?`<label class="chk"><input type="checkbox" data-link="1" ${P.back.link?'checked':''}> Önle eşle</label>`:''}${id=='sleeve'?`<label class="chk"><input type="checkbox" data-pair="sleeve" ${P.sleeve.pair?'checked':''}> Sağ = sol</label>`:''}</div><div class="rows">`;
   for(const[k,l,mn,mx]of F){const dis=id=='back'&&P.back.link&&k!='nd';h+=`<div class="row"><label data-scrub="${id}.${k}">${l}</label><input class="f" type="number" step="0.1" min="${mn}" max="${mx}" data-p="${id}.${k}" ${dis?'disabled':''}></div>`}
   h+=`</div><div class="ro" id="ro-${id}" ${['sleeve','band','front'].includes(id)?'':'hidden'}></div></div>`}
@@ -841,7 +875,7 @@ function renderSeamList(){const el=$('#seamList');if(!el||!MODEL||!MODEL.SG)retu
  el.innerHTML=ks.map(g=>{const st=seamOf(g),T0=isFree(g)?FTY:STY;return`<div class="sl"><button data-pick="${g}">${esc(seamName(g))}</button><select class="f" data-seam="${g}">${Object.entries(T0).map(([k,t])=>`<option value="${k}" ${k==st.t?'selected':''}>${t.n}</option>`).join('')}</select></div>`}).join('')}
 function syncDrafter(){const P=S.P;$$('[data-p]').forEach(i=>{if(document.activeElement==i)return;const[s,k]=i.dataset.p.split('.');const src=s=='back'&&P.back.link&&k!='nd'?P.front:P[s];i.value=f1(src[k])});
  const g=(k,v)=>{const el=$(`[data-g="${k}"]`);if(el&&document.activeElement!=el)el.value=v};g('type',P.type);g('neck',P.neck);g('size',P.size);g('arm',P.arm);g('q',P.q);g('sex',P.man.sex);g('skin',P.man.skin||'siyah')}
-function refreshReadouts(){const rm=$('#ro-man');if(rm&&AV)rm.innerHTML=`Göğüs <b>${Math.round(AV.chest)}</b> · bel <b>${Math.round(AV.waist)}</b> · kalça <b>${Math.round(AV.hip)}</b> cm`;if(!MODEL||!AV)return;const B=MODEL.B,D=MODEL.D;
+function refreshReadouts(){const rm=$('#ro-man');if(rm&&AV)rm.innerHTML=`Göğüs <b>${Math.round(AV.chest)}</b> · bel <b>${Math.round(AV.waist)}</b> · kalça <b>${Math.round(AV.hip)}</b> cm`;if(!MODEL||!AV)return;const B=MODEL.B,D=MODEL.D;if(!B.front||!B.sleeveL)return;
  const ah=elen(B.front,'tipR','undR')+elen(B.back,'tipL','undL'),cap=elen(B.sleeveL,'cap','undR')+elen(B.sleeveL,'cap','undL'),df=cap-ah;
  const r=$('#ro-sleeve');if(r)r.innerHTML=`Kol oyuntusu (ön+arka) <b>${f1(ah)}</b> · kol evi <b>${f1(cap)}</b> · fark <b class="${df<-.5||df>3.5?'w':'g'}">${df>=0?'+':''}${f1(df)} cm</b>${df>3.5?' büzgü olur':df<-.5?' kol gerilir':''}`;
  const rb=$('#ro-band');if(rb)rb.innerHTML=`Yaka çevresi <b>${f1(D.fN+D.bN)}</b> cm → ribana boyu <b>${D.Lb?f1(D.Lb):'—'}</b> cm`;
@@ -853,7 +887,7 @@ $('#dr').addEventListener('input',e=>{const t=e.target;
 $('#dr').addEventListener('change',e=>{const t=e.target,g=t.dataset.g,P=S.P;
  if(t.dataset.seam){save();const u=S.SEAM[t.dataset.seam]=S.SEAM[t.dataset.seam]||{};u.t=t.value;delete u.sa;delete u.sl;U.dirty=true;return}
  if(g=='skin'){P.man.skin=t.value;U.dirty=true;return}
- if(g=='type'){const n=makeP(t.value,P.size);n.arm=P.arm;n.q=P.q;n.man=P.man;S.P=n;S.FAB={};S.E={};S.CUTS=[];S.POLYS=[];S.OFF={};U.sel=null;U.dirty=true;U.fit=true;renderDrafter();renderFab()}
+ if(g=='type'){setType(t.value);return}
  if(g=='neck'){P.neck=t.value;U.dirty=true}
  if(g=='size'){const n=+t.value;gradeP(P,n-P.size);P.size=n;U.dirty=true;syncDrafter()}
  if(g=='sex'){const m=P.man;m.sex=t.value;Object.assign(m,t.value=='f'?{h:166,w:58}:{h:178,w:75});U.dirty=true;syncDrafter()}
@@ -875,9 +909,9 @@ const CMD={
  dim:()=>{U.showDim=!U.showDim;draw2D()},
  sym:()=>{S.P.sym=!S.P.sym;syncTG();renderInfo()},
  fit:()=>{fit2D();draw2D()},
- keys:()=>showKD()};
+ keys:()=>showKD(),new:()=>showStart(0)};
 const MENUS=[
- ['Dosya',[['Yeni kalıp (sıfırla)','reset'],'-',['Kalıbı kaydet (.json)','save','Ctrl+S'],['Kalıp aç…','open','Ctrl+O']]],
+ ['Dosya',[['Yeni kalıp…','new','Ctrl+N'],['Düzenlemeleri sıfırla','reset'],'-',['Kalıbı kaydet (.json)','save','Ctrl+S'],['Kalıp aç…','open','Ctrl+O']]],
  ['Düzenle',[['Geri al','undo','Ctrl+Z'],['İleri al','redo','Ctrl+Y'],'-',['Seçileni sil','del','Del']]],
  ['Görünüm',[['Dikiş payı','sa','S',()=>U.showSA],['Ölçüler','dim','M',()=>U.showDim],'-',['Kalıp ayarları paneli','win:dr','',()=>U.win.dr],['2D pencere','win:w2','',()=>U.win.w2],['3D pencere','win:w3','',()=>U.win.w3],['Özellikler paneli','win:fp','',()=>U.win.fp],'-',['Ekrana sığdır','fit','F']]],
  ['Araçlar',TOOLS.filter(t=>t[0]!='fit').map(t=>t[0]=='-'?'-':[t[1].replace(/ \(\w\)/,''),'tool:'+t[0],(t[1].match(/\((\w)\)/)||[])[1],()=>U.tool==t[0]]).concat(['-',['Simetrik düzenle','sym','',()=>S.P.sym]])],
@@ -891,7 +925,11 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('#mb'))closeMen
 function runCmd(c){if(c.startsWith('tool:')){setTool(c.slice(5));return}if(c.startsWith('win:')){const b=$(`[data-win="${c.slice(4)}"]`);if(b)b.click();return}if(CMD[c])CMD[c]()}
 $('#tb').addEventListener('click',e=>{const t=e.target.closest('[data-tg]');if(t)CMD[t.dataset.tg]()});
 function syncTG(){const st={sa:U.showSA,dim:U.showDim,sym:S.P.sym};$$('#tb [data-tg]').forEach(b=>b.setAttribute('aria-pressed',!!st[b.dataset.tg]))}
-document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey))return;const k=e.key.toLowerCase();if(k=='s'){e.preventDefault();CMD.save()}if(k=='o'){e.preventDefault();CMD.open()}});
+document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey))return;const k=e.key.toLowerCase();if(k=='s'){e.preventDefault();CMD.save()}if(k=='o'){e.preventDefault();CMD.open()}if(k=='n'&&!e.shiftKey){e.preventDefault();CMD.new()}});
+function setType(type){save();const P=S.P,n=makeP(type,P.size||1);n.arm=P.arm;n.q=P.q;n.man=P.man;S.P=n;S.FAB={};S.E={};S.CUTS=typeCuts(n);S.POLYS=[];S.OFF={};S.SEAM={};U.sel=null;U.ms=[];U.showCut=null;U.dirty=true;U.fit=true;renderDrafter();renderFab();renderInfo()}
+const TICON={tee:'<path d="M9 4l-6 4 3 4 3-2v12h12V10l3 2 3-4-6-4c-1 2-3 3-6 3S10 6 9 4z"/>',sweat:'<path d="M9 4L3 9l2 13h3l1-11v12h12V11l1 11h3l2-13-6-5c-1 2-3 3-6 3S10 6 9 4z"/>',hoodie:'<path d="M10 3c0 4 2 6 5 6s5-2 5-6"/><path d="M9 5L3 9l2 13h3l1-11v12h12V11l1 11h3l2-13-6-4"/>',ceket:'<path d="M9 4L3 9l2 13h3l1-11v12h5V9L11 4M21 4l-2 5v14h5V11l1 11h3l2-13-6-5"/><path d="M15 9v14"/>',pant:'<path d="M8 3h14l2 22h-6l-3-14-3 14H6z"/><path d="M8 7h14"/>'};
+function showStart(first){const o=document.createElement('div');o.className='ds';o.id='ds';o.innerHTML=`<div><h2>Draft Pattern</h2><p>Hangi kalıbı çizmek istiyorsun?</p><div class="dg">${TYPES.map(([k,n])=>`<button data-t="${k}"><svg viewBox="0 0 30 28" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round">${TICON[k]}</svg><span>${n}</span></button>`).join('')}</div>${first?'':'<button class="dx" data-t="">Vazgeç</button>'}</div>`;
+ o.onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;o.remove();if(b.dataset.t)setType(b.dataset.t)};document.body.appendChild(o)}
 function closeKD(){const d=document.getElementById('kd');if(d)d.remove();return!!d}
 function showKD(){closeKD();const R=[['Seç / taşı','V'],['Nokta düzenle','A'],['Nokta ekle','N'],['Nokta sil','D'],['Kesim','C'],['Poligon parça / yama','P'],['El (kaydır)','H veya Boşluk'],['Ekrana sığdır','F'],['Dikiş payı göster / gizle','S'],['Ölçüler göster / gizle','M'],['Geri al','Ctrl+Z'],['İleri al','Ctrl+Y'],['Seçileni sil','Delete'],['Kaydet','Ctrl+S'],['Aç','Ctrl+O'],['Çizimi bitir','Enter'],['İptal','Esc'],['Kesilmiş parça seçenekleri','Sağ tık']];
  const d=document.createElement('div');d.className='kd';d.id='kd';d.innerHTML=`<div><h3>Klavye kısayolları</h3><table>${R.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table></div>`;d.onclick=e=>{if(e.target==d)closeKD()};document.body.appendChild(d)}
@@ -918,8 +956,8 @@ function frame(){
  if(R3&&SIM&&SIM.active&&!paused){let mv=0;for(let i=0;i<2;i++)mv=Math.max(mv,step(1/120,10));updateKin();sync3D();SIM.still=mv<.004?SIM.still+1:0;if(SIM.still>90)SIM.active=false}
   const st=$('#stxt');if(st){const on=SIM&&SIM.active&&!paused;st.textContent=paused?'Simülasyon duraklatıldı':on?'Simülasyon çalışıyor':'Kumaş oturdu';$('#sdot').style.background=on?'#ffc861':paused?'#959aa4':'#62d39b'}
  if(R3&&R3.need)render3D();requestAnimationFrame(frame)}
-function start(d){if(d&&d.P&&d.P.front){S=d;if(!S.P.man)S.P.man={sex:'m',h:178,w:75};if(!S.SEAM)S.SEAM={}}applyWins();renderDrafter();try{init3D()}catch(e){console.error(e);$('#load3').textContent='3D başlatılamadı.'}
- new ResizeObserver(()=>{if(!U.fitted&&s2.clientWidth){fit2D();U.fitted=1}draw2D()}).observe(s2);renderFab();requestAnimationFrame(frame)}
+function start(d){const restored=!!(d&&d.P&&(d.P.front||d.P.pant));if(restored){S=d;if(!S.P.man)S.P.man={sex:'m',h:178,w:75};if(!S.SEAM)S.SEAM={}}applyWins();renderDrafter();try{init3D()}catch(e){console.error(e);$('#load3').textContent='3D başlatılamadı.'}
+ new ResizeObserver(()=>{if(!U.fitted&&s2.clientWidth){fit2D();U.fitted=1}draw2D()}).observe(s2);renderFab();requestAnimationFrame(frame);if(!restored)showStart(1)}
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
